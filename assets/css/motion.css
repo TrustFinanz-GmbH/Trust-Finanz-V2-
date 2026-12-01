@@ -1,0 +1,140 @@
+/* TrustFinanz motion layer: minimal scroll reveals, progress line, back-to-top.
+   Everything is visible by default; hiding only happens once motion.js adds
+   .tf-motion to <html>, so crawlers and no-JS visitors always see the content. */
+
+:root {
+  --tf-red: #bb0114;
+  --tf-ink: #111213;
+  --tf-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --tf-dur: 900ms;
+}
+
+/* Smooth cross-page fade (Chrome/Edge/Safari 18+; ignored elsewhere) */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: tf-vt-out 280ms ease both; }
+::view-transition-new(root) { animation: tf-vt-in 420ms var(--tf-ease) both; }
+@keyframes tf-vt-out { to { opacity: 0; } }
+@keyframes tf-vt-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- Reveal on scroll ---------- */
+.tf-motion [data-tf="up"] {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition: opacity var(--tf-dur) var(--tf-ease), transform var(--tf-dur) var(--tf-ease);
+  transition-delay: var(--tf-delay, 0ms);
+  will-change: opacity, transform;
+}
+.tf-motion [data-tf="fade"] {
+  opacity: 0;
+  transition: opacity 1100ms var(--tf-ease);
+  transition-delay: var(--tf-delay, 0ms);
+}
+.tf-motion [data-tf="media"] {
+  opacity: 0;
+  clip-path: inset(0 0 12% 0);
+  transform: scale(1.04);
+  transition: opacity 1000ms var(--tf-ease), clip-path 1200ms var(--tf-ease), transform 1400ms var(--tf-ease);
+  transition-delay: var(--tf-delay, 0ms);
+}
+.tf-motion [data-tf="line-x"] {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1100ms var(--tf-ease);
+  transition-delay: var(--tf-delay, 0ms);
+}
+.tf-motion [data-tf="line-y"] {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1000ms var(--tf-ease);
+  transition-delay: var(--tf-delay, 0ms);
+}
+.tf-motion [data-tf].tf-in {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 0);
+}
+
+/* Hero background: slow settle on load, parallax driven by JS */
+.tf-motion .tf-hero-bg {
+  animation: tf-settle 2400ms var(--tf-ease) both;
+}
+@keyframes tf-settle { from { scale: 1.08; } to { scale: 1; } }
+
+/* ---------- Header shadow once scrolled ---------- */
+.tf-header { transition: box-shadow 400ms var(--tf-ease); }
+.tf-header.tf-scrolled { box-shadow: 0 10px 30px -22px rgba(17, 18, 19, 0.45); }
+
+/* ---------- Card lift on hover (pointer devices only) ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .tf-card:not([data-tf]) {
+    transition: transform 500ms var(--tf-ease), box-shadow 500ms var(--tf-ease), background-color 300ms ease, border-color 300ms ease;
+  }
+  .tf-card:not([data-tf]):hover {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 40px -30px rgba(17, 18, 19, 0.45);
+  }
+}
+
+/* Article links: underline draws in */
+.article-content p a:not([class]),
+.article-content li a:not([class]) {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 450ms var(--tf-ease);
+}
+@media (hover: hover) {
+  .article-content p a:not([class]):hover,
+  .article-content li a:not([class]):hover { background-size: 0 1px; background-position: 100% 100%; }
+}
+
+/* ---------- Reading progress line ---------- */
+.tf-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--tf-red);
+  transform: scaleX(0);
+  transform-origin: left center;
+  z-index: 70;
+  pointer-events: none;
+}
+
+/* ---------- Back to top ---------- */
+.tf-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  color: var(--tf-ink);
+  border: 1px solid rgba(17, 18, 19, 0.14);
+  box-shadow: 0 12px 30px -20px rgba(17, 18, 19, 0.5);
+  z-index: 60;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  transition: opacity 450ms var(--tf-ease), transform 450ms var(--tf-ease), background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+}
+.tf-top.tf-show { opacity: 1; transform: none; pointer-events: auto; }
+.tf-top:hover { background: var(--tf-red); color: #ffffff; border-color: var(--tf-red); }
+.tf-top:focus-visible { outline: 2px solid var(--tf-red); outline-offset: 3px; }
+.tf-top svg { width: 18px; height: 18px; transition: transform 400ms var(--tf-ease); }
+.tf-top:hover svg { transform: translateY(-2px); }
+.tf-top .tf-ring { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); pointer-events: none; }
+.tf-top .tf-ring rect { fill: none; stroke: var(--tf-red); stroke-width: 2; }
+@media (max-width: 640px) { .tf-top { right: 16px; bottom: 16px; width: 44px; height: 44px; } }
+
+/* ---------- Respect reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .tf-motion [data-tf] { opacity: 1 !important; transform: none !important; clip-path: none !important; transition: none !important; }
+  .tf-motion .tf-hero-bg { animation: none !important; }
+  .tf-progress { display: none; }
+  .tf-card, .tf-card:hover { transform: none !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+}

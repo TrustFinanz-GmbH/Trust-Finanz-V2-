@@ -1,0 +1,42 @@
+{
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/about", "destination": "/#about", "permanent": true },
+    { "source": "/about/", "destination": "/#about", "permanent": true },
+    { "source": "/about/index.html", "destination": "/#about", "permanent": true },
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/:path*/index.html", "destination": "/:path*/", "permanent": true },
+    { "source": "/blog/", "has": [{ "type": "query", "key": "article", "value": "gold" }], "destination": "/blog/physical-gold-allocation/", "permanent": true },
+    { "source": "/blog/", "has": [{ "type": "query", "key": "article", "value": "gold-otc" }], "destination": "/blog/otc-gold-trading/", "permanent": true },
+    { "source": "/blog/", "has": [{ "type": "query", "key": "article", "value": "trade-sblc" }], "destination": "/blog/sblc-mt760-structuring/", "permanent": true },
+    { "source": "/blog/", "has": [{ "type": "query", "key": "article", "value": "trade-bg" }], "destination": "/blog/bank-guarantees-counterparty-risk/", "permanent": true },
+    { "source": "/blog/", "has": [{ "type": "query", "key": "article", "value": "trade-mtn" }], "destination": "/blog/medium-term-notes-corporate-liquidity/", "permanent": true },
+    { "source": "/blog/", "has": [{ "type": "query", "key": "article", "value": "trade-clearing" }], "destination": "/blog/euroclear-clearstream-settlement/", "permanent": true },
+    { "source": "/blog/", "has": [{ "type": "query", "key": "article", "value": "real-estate-capital" }], "destination": "/blog/commercial-real-estate-capital/", "permanent": true },
+    { "source": "/blog/", "has": [{ "type": "query", "key": "article", "value": "swiss-intermediary" }], "destination": "/blog/swiss-financial-intermediary/", "permanent": true },
+    { "source": "/blog/", "has": [{ "type": "query", "key": "article", "value": "triad" }], "destination": "/blog/gold-trade-finance-real-estate/", "permanent": true }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=()" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/admin/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    }
+  ]
+}
