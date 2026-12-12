@@ -1,13 +1,18 @@
-# Builds the blog pages in /blog from the article folders in /blog-src/articles.
-# Runs automatically whenever anything under blog-src/ changes (for example when you
-# add a new article folder on github.com), then saves the updated /blog pages back
-# to the same branch. You can also run it by hand: Actions tab -> Build blog -> Run workflow.
+# Builds the blog pages in /blog from the article folders in /blog-src/articles,
+# then rebuilds the static Tailwind stylesheets in /assets/css (tw-*.css) so any
+# new classes used in pages or articles are included.
+# Runs automatically whenever blog-src/, any HTML page, the Tailwind configs or the
+# site scripts change, then saves the updated files back to the same branch.
+# You can also run it by hand: Actions tab -> Build blog -> Run workflow.
 name: Build blog
 
 on:
   push:
     paths:
       - 'blog-src/**'
+      - '**/*.html'
+      - 'tailwind/**'
+      - 'assets/js/**'
   workflow_dispatch:
 
 permissions:
@@ -34,6 +39,9 @@ jobs:
           set -o pipefail
           node blog-src/build.js --prune 2>&1 | tee "$RUNNER_TEMP/build-log.txt"
 
+      - name: Build the Tailwind stylesheets
+        run: bash tailwind/build.sh
+
       - name: Show the build report
         if: always()
         run: |
@@ -48,7 +56,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A blog sitemap.xml robots.txt llms.txt
+          git add -A blog sitemap.xml robots.txt llms.txt assets/css
           if git diff --cached --quiet; then
             echo "No page changes to save."
             exit 0
