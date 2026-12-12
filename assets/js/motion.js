@@ -38,7 +38,9 @@
   var main = document.querySelector('main') || document.body;
   var heroSection = main.querySelector('section');
   var heroBg = null;
+  var heroQualified = false;
   if (heroSection && heroSection.getBoundingClientRect().top < window.innerHeight * 0.5) {
+    heroQualified = true;
     heroBg = heroSection.querySelector('video, [class*="bg-cover"]');
     if (heroBg && !reduced) {
       heroBg.classList.add('tf-hero-bg');
@@ -135,6 +137,21 @@
     root.querySelectorAll('h1, h2, h3, h4, p, li, dt, dd, blockquote, table, .stat-highlight, .overflow-x-auto').forEach(function (el) {
       consider(el, 'up');
     });
+  });
+
+  // Never hide what is already on screen when the page opens: the hero and
+  // anything in the first viewport paint immediately, so Largest Contentful
+  // Paint is not delayed and screenshot-based agents see a complete page.
+  var firstView = window.innerHeight;
+  picked = picked.filter(function (el) {
+    var inHero = heroQualified && heroSection.contains(el);
+    var r = el.getBoundingClientRect();
+    var onScreen = r.top < firstView && r.bottom > 0;
+    if (inHero || onScreen) {
+      el.removeAttribute('data-tf');
+      return false;
+    }
+    return true;
   });
 
   // Keep DOM order so stagger runs top to bottom, left to right

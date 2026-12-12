@@ -11,8 +11,8 @@
 
 /* Smooth cross-page fade (Chrome/Edge/Safari 18+; ignored elsewhere) */
 @view-transition { navigation: auto; }
-::view-transition-old(root) { animation: tf-vt-out 280ms ease both; }
-::view-transition-new(root) { animation: tf-vt-in 420ms var(--tf-ease) both; }
+::view-transition-old(root) { animation: tf-vt-out 160ms ease both; }
+::view-transition-new(root) { animation: tf-vt-in 260ms var(--tf-ease) both; }
 @keyframes tf-vt-out { to { opacity: 0; } }
 @keyframes tf-vt-in { from { opacity: 0; transform: translateY(8px); } }
 
@@ -22,7 +22,6 @@
   transform: translate3d(0, 28px, 0);
   transition: opacity var(--tf-dur) var(--tf-ease), transform var(--tf-dur) var(--tf-ease);
   transition-delay: var(--tf-delay, 0ms);
-  will-change: opacity, transform;
 }
 .tf-motion [data-tf="fade"] {
   opacity: 0;
