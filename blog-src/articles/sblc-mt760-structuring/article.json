@@ -1,0 +1,44 @@
+{
+  "title": "Structuring Standby Letters of Credit (MT760) for Cross-Border Trade",
+  "seoTitle": "SBLC (MT760) Structuring for Cross-Border Trade | TrustFinanz",
+  "description": "What a standby letter of credit (SBLC) is, how SWIFT MT760 transmission works, and how SBLCs replace cash escrow to free working capital in global trade.",
+  "datePublished": "2026-09-01",
+  "dateModified": "2026-12-02",
+  "publishedLabel": "Q3 2026",
+  "readTime": "10 Min Read",
+  "order": 7,
+  "legacyId": "trade-sblc",
+  "language": "en",
+  "section": "Trust Trade Finance",
+  "eyebrow": "Trade Finance Architectures",
+  "byline": "By TrustFinanz Capital Architectures, Zug",
+  "tab": "SBLC Structuring",
+  "card": {
+    "eyebrow": "Trade Finance",
+    "readTime": "7 min read",
+    "excerpt": "Learn how structuring Standby Letters of Credit (SBLC) through premier global institutions accelerates cross-border commerce and mitigates risk.",
+    "footer": "Capital Architectures"
+  },
+  "keywords": [
+    "SBLC",
+    "standby letter of credit",
+    "MT760",
+    "SWIFT MT760",
+    "trade finance"
+  ],
+  "takeaways": [
+    "An SBLC is a bank's undertaking to pay a beneficiary if its client fails to meet a contractual obligation.",
+    "SBLCs are sent bank-to-bank via SWIFT MT760, which lets both banks authenticate the commitment.",
+    "Using bank credit instead of cash escrow frees working capital. TrustFinanz arranges SBLCs with banks; it does not issue them."
+  ],
+  "related": [
+    "bank-guarantee-sblc-mtn-australia",
+    "bank-guarantees-counterparty-risk"
+  ],
+  "cta": {
+    "heading": "Explore SBLC Architectures",
+    "text": "TrustFinanz structures bespoke SBLC and trade finance facilities tailored to your corporate supply chain requirements.",
+    "label": "Speak with a Trade Advisor",
+    "division": "Trust Trade Finance"
+  }
+}

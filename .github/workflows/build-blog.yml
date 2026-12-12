@@ -1,0 +1,58 @@
+# Builds the blog pages in /blog from the article folders in /blog-src/articles.
+# Runs automatically whenever anything under blog-src/ changes (for example when you
+# add a new article folder on github.com), then saves the updated /blog pages back
+# to the same branch. You can also run it by hand: Actions tab -> Build blog -> Run workflow.
+name: Build blog
+
+on:
+  push:
+    paths:
+      - 'blog-src/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-blog-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build the blog pages
+        run: |
+          set -o pipefail
+          node blog-src/build.js --prune 2>&1 | tee "$RUNNER_TEMP/build-log.txt"
+
+      - name: Show the build report
+        if: always()
+        run: |
+          {
+            echo '## Blog build report'
+            echo '```'
+            cat "$RUNNER_TEMP/build-log.txt" 2>/dev/null || echo 'The build did not start.'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the updated pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A blog
+          if git diff --cached --quiet; then
+            echo "No page changes to save."
+            exit 0
+          fi
+          git commit -m "Build blog pages from blog-src"
+          git pull --rebase
+          git push

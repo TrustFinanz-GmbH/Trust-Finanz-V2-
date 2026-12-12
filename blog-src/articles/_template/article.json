@@ -1,0 +1,44 @@
+{
+  "title": "Full Article Headline Shown as the H1 (aim for the main keyword near the start)",
+  "seoTitle": "Short Google Title, 70 characters max | TrustFinanz",
+  "description": "Meta description for Google and social cards. Must be 110 to 165 characters. Say who it is for, the problem, and what they learn.",
+  "datePublished": "2027-01-15",
+  "dateModified": "2027-01-15",
+  "publishedLabel": "January 2027",
+  "readTime": "9 Min Read",
+  "language": "en-AU",
+  "section": "Trust Trade Finance",
+  "eyebrow": "Sector · Australia",
+  "byline": "By TrustFinanz Trade Orchestration, Zug",
+  "tab": "Short Tab Label (AU)",
+  "card": {
+    "eyebrow": "Topic · Topic · Topic",
+    "readTime": "9 min read",
+    "excerpt": "One or two sentences shown on the blog index card.",
+    "footer": "Trade Orchestration"
+  },
+  "keywords": [
+    "main keyword",
+    "second keyword",
+    "third keyword"
+  ],
+  "takeaways": [
+    "Takeaway one, one sentence.",
+    "Takeaway two, one sentence.",
+    "Takeaway three, one sentence."
+  ],
+  "related": [
+    "bank-guarantee-sblc-mtn-australia",
+    "sblc-mt760-structuring"
+  ],
+  "cta": {
+    "heading": "Heading of the Contact Box",
+    "text": "One sentence above the contact details at the end of the article.",
+    "label": "Speak with a Trade Advisor",
+    "division": "Trust Trade Finance"
+  },
+  "sources": [
+    ["Publisher: Page title", "https://example.gov.au/page"]
+  ],
+  "disclaimer": "This article is general information only and is not financial, legal or tax advice. Scenarios are illustrative, not client cases. Check current terms and get independent professional advice before you act."
+}

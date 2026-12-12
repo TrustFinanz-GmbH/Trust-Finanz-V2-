@@ -1,0 +1,522 @@
+// TrustFinanz blog builder — one folder per article.
+//
+//   node blog-src/build.js            build into ../blog next to blog-src
+//   node blog-src/build.js <outDir>   build somewhere else
+//   add --prune to delete output folders whose article folder was removed (used by GitHub Actions)
+//
+// Every folder in blog-src/articles/ (except ones starting with "_") becomes
+// https://www.trustfinanz.ch/blog/<folder-name>/ . Each folder holds:
+//   article.json  - title, SEO fields, card text, takeaways, sources, CTA ...
+//   body.html     - the article body (no h1, no takeaways/contact: the build adds those)
+// See blog-src/README.md and blog-src/articles/_template/.
+//
+// Topic tabs and prev/next links on article pages come from the generated blog/nav.js,
+// so adding an article only changes: the new folder, index.html, nav.js, sitemap-blog.xml.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+
+const SRC = __dirname;
+const ARGS = process.argv.slice(2);
+const PRUNE = ARGS.includes('--prune');
+const OUT = path.resolve(ARGS.find(a => !a.startsWith('--')) || path.join(SRC, '..', 'blog'));
+const SITE = 'https://www.trustfinanz.ch';
+const BLOG = SITE + '/blog/';
+const OG_IMAGE = SITE + '/assets/images/Logo-Top.jpg';
+const BLOG_NAME = 'TrustFinanz Market Insights & Institutional Research';
+const DIVISIONS = ['Trust Gold', 'Trust Trade Finance', 'Trust Real Estate', 'General Inquiry']; // options of the contact form on the home page
+
+// Contact details used everywhere (header strip, contact block, JSON-LD). Change once here.
+const CONTACT = {
+  company: 'TrustFinanz GmbH',
+  street: 'Chamerstrasse 176', postcode: '6300', city: 'Zug', country: 'Switzerland', countryCode: 'CH',
+  phone: '+41 41 508 31 82', mobile: '+41 79 644 09 82', email: 'info@trustfinanz.ch',
+  instagram: 'https://www.instagram.com/trustfinanz/', instagramHandle: '@trustfinanz'
+};
+const telNum = n => n.replace(/\s+/g, '');
+const tel = n => 'tel:' + telNum(n);
+
+const INDEX_TITLE = 'Gold, SBLC, Bank Guarantee & MTN Insights | TrustFinanz Zug';
+const INDEX_DESC = 'Guides on LBMA Good Delivery gold bars, OTC bullion, SBLC MT760, bank guarantees, MTNs, Euroclear settlement and real estate finance, from Zug, Switzerland.';
+const INDEX_BLOG_DESC = 'Institutional briefings from TrustFinanz GmbH in Zug, Switzerland on physical gold, LBMA Good Delivery bars, OTC bullion, SBLC MT760, bank guarantees, performance bonds, MTNs and real estate capital, including guides for Australian businesses.';
+
+// ---------- helpers ----------
+const read = f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const stripTags = s => s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&rarr;|&larr;/g, '')
+  .replace(/&mdash;/g, '—').replace(/&ndash;/g, '–').replace(/&middot;/g, '·').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+const words = s => (s.match(/\S+/g) || []).length;
+const ld = obj => '    <script type="application/ld+json">\n' + JSON.stringify(obj, null, 2).replace(/<\//g, '<\\/').replace(/^/gm, '    ') + '\n    </script>\n';
+// Pages one level deeper (/blog/<slug>/) need one more "../" on site-relative paths.
+const deepen = html => html
+  .replace(/(href|src)="\.\.\//g, '$1="../../')
+  .replace(/url\('\.\.\//g, "url('../../")
+  .replace(/href="\.\/"/g, 'href="../"');
+
+// ---------- template (copied verbatim from the live blog page) ----------
+const T = f => read(path.join(SRC, 'template', f));
+const gtag = T('gtag.html');
+const headAssets = T('head-assets.html').replace(/\n$/, '');
+const header = T('header.html').replace(/\n$/, '');
+const footer = T('footer.html').replace(/\n$/, '');
+const hero = T('hero.html').replace(/\n$/, '');
+const headEnd = T('head-end.html'); // site-wide motion CSS/JS, loaded last in <head>
+
+// ---------- load + check articles ----------
+const errors = [], warnings = [];
+const err = (slug, m) => errors.push(`${slug}: ${m}`);
+const warn = (slug, m) => warnings.push(`${slug}: ${m}`);
+const ART = path.join(SRC, 'articles');
+const posts = [];
+for (const slug of fs.readdirSync(ART).sort()) {
+  const dir = path.join(ART, slug);
+  if (slug.startsWith('_') || slug.startsWith('.') || !fs.statSync(dir).isDirectory()) continue;
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) { err(slug, 'folder name must be lowercase words joined by hyphens (it becomes the URL)'); continue; }
+  let p;
+  try { p = JSON.parse(read(path.join(dir, 'article.json'))); } catch (e) { err(slug, 'article.json: ' + e.message); continue; }
+  try { p.body = read(path.join(dir, 'body.html')).replace(/\s+$/, '') + '\n'; } catch (e) { err(slug, 'body.html missing'); continue; }
+  p.slug = slug;
+  p.url = BLOG + slug + '/';
+  posts.push(p);
+}
+const bySlug = Object.fromEntries(posts.map(p => [p.slug, p]));
+
+const REQUIRED = ['title', 'seoTitle', 'description', 'datePublished', 'publishedLabel', 'readTime', 'section', 'eyebrow', 'byline', 'tab', 'card', 'keywords', 'takeaways', 'related', 'cta'];
+const unesc = s => s.replace(/&amp;/g, '&');
+for (const p of posts) {
+  const before = errors.length;
+  for (const k of REQUIRED) if (p[k] === undefined || p[k] === '' || (Array.isArray(p[k]) && !p[k].length)) err(p.slug, `missing "${k}"`);
+  if (errors.length > before) continue; // other checks need these fields
+  p.dateModified = p.dateModified || p.datePublished;
+  for (const k of ['datePublished', 'dateModified']) if (!/^\d{4}-\d{2}-\d{2}$/.test(p[k])) err(p.slug, `${k} must look like 2026-12-08`);
+  if (p.dateModified < p.datePublished) err(p.slug, 'dateModified is before datePublished');
+  if (unesc(p.seoTitle).length > 70) err(p.slug, `seoTitle is ${p.seoTitle.length} chars (max 70)`);
+  if (p.description.length < 110 || p.description.length > 165) err(p.slug, `description is ${p.description.length} chars (needs 110–165)`);
+  for (const k of ['eyebrow', 'readTime', 'excerpt', 'footer']) if (!p.card[k]) err(p.slug, `missing "card.${k}"`);
+  for (const k of ['heading', 'text', 'label', 'division']) if (!p.cta[k]) err(p.slug, `missing "cta.${k}"`);
+  if (p.cta.division && !DIVISIONS.includes(p.cta.division)) err(p.slug, `cta.division must be one of: ${DIVISIONS.join(', ')}`);
+  for (const r of p.related) if (!bySlug[r]) err(p.slug, `related article "${r}" does not exist`); else if (r === p.slug) err(p.slug, 'related lists itself');
+  if (p.takeaways.length < 3) warn(p.slug, 'fewer than 3 takeaways');
+  if (/<h1[\s>]/.test(p.body)) err(p.slug, 'body.html must not contain an <h1> (the build adds it from "title")');
+  if (/Key Takeaways<\/p>/.test(p.body)) err(p.slug, 'body.html must not contain Key Takeaways (the build adds them)');
+  if (/<section id="sources">/.test(p.body)) err(p.slug, 'put sources in article.json "sources", not in body.html');
+  for (const s of p.sources || []) if (!Array.isArray(s) || s.length !== 2 || !/^https?:\/\//.test(s[1])) err(p.slug, 'each source must be ["Label", "https://..."]');
+  p.faqs = faqFrom(p.body);
+  if (/<section id="faq">/.test(p.body)) {
+    if (p.faqs.length < 3) err(p.slug, `FAQ section has ${p.faqs.length} questions (need at least 3; 5 recommended)`);
+    for (const [q, a] of p.faqs) if (words(a) > 60) warn(p.slug, `FAQ answer over 60 words: "${q}"`);
+  } else if (p.datePublished >= '2026-12-01') warn(p.slug, 'no <section id="faq"> — FAQ rich results and AI answers work best with 5 short Q&As');
+}
+const legacy = {};
+for (const p of posts) if (p.legacyId) { if (legacy[p.legacyId]) err(p.slug, 'duplicate legacyId ' + p.legacyId); legacy[p.legacyId] = p.slug; }
+if (errors.length) {
+  console.error('\nBUILD STOPPED — fix these in blog-src/articles:\n  ' + errors.join('\n  ') + '\n');
+  process.exit(1);
+}
+
+// Newest first; same date → "order" (lower first) → folder name.
+posts.sort((a, b) => (b.datePublished.localeCompare(a.datePublished)) || ((a.order ?? 999) - (b.order ?? 999)) || a.slug.localeCompare(b.slug));
+const LATEST = posts.reduce((m, p) => p.dateModified > m ? p.dateModified : m, '0000-00-00');
+
+function faqFrom(body) {
+  const sec = body.match(/<section id="faq">([\s\S]*?)<\/section>/);
+  if (!sec) return [];
+  const out = [];
+  for (const m of sec[1].matchAll(/<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)) out.push([stripTags(m[1]), stripTags(m[2])]);
+  return out;
+}
+
+// ---------- shared fragments (same classes as the original site) ----------
+const TAB_ACTIVE = 'topic-tab px-5 py-2.5 text-xs font-medium uppercase tracking-wider transition-colors bg-on-background text-white whitespace-nowrap';
+const TAB_IDLE = 'topic-tab px-5 py-2.5 text-xs font-medium uppercase tracking-wider transition-colors bg-surface-container hover:bg-surface-container-high text-on-surface whitespace-nowrap';
+const NAV_PRIMARY = 'text-xs uppercase tracking-widest text-primary hover:underline font-semibold';
+const NAV_NEUTRAL = 'text-xs uppercase tracking-widest text-on-surface hover:text-primary font-semibold';
+const LINK = 'hover:text-primary transition-colors font-medium';
+
+function tabsNav(inner, id) {
+  return `        <!-- ══════════════════════════════════════════════════
+             TOPIC TABS / SELECTOR
+        ══════════════════════════════════════════════════ -->
+        <nav aria-label="Article topics" class="bg-white border-b border-surface-container-highest sticky top-20 z-40">
+            <div class="max-w-[1440px] mx-auto px-sp-md">
+                <div${id ? ` id="${id}"` : ''} class="flex items-center gap-2 overflow-x-auto py-4 scrollbar-none">
+${inner}
+                </div>
+            </div>
+        </nav>`;
+}
+const tabLink = (href, id, label, on) => `                    <a href="${href}" id="${id}" class="${on ? TAB_ACTIVE : TAB_IDLE}"${on ? ' aria-current="page"' : ''}>
+                        ${label}
+                    </a>`;
+// Index: every tab is static. Article pages: "All Articles" is static, nav.js adds the rest.
+const indexTabs = () => tabsNav([tabLink('./', 'tab-all', 'All Articles', true), ...posts.map(p => tabLink(p.slug + '/', 'tab-' + p.slug, esc(p.tab), false))].join('\n'));
+const postTabs = p => tabsNav(tabLink('../', 'tab-all', 'All Articles', false), 'tf-topic-tabs') + `
+        <script src="../nav.js" data-slug="${p.slug}"></script>`;
+
+// One-line contact strip (post header + index hero), using existing utility classes only.
+const contactStrip = indent => `${indent}<p class="mt-4 text-xs text-on-surface-variant">
+${indent}    Speak to ${CONTACT.company}, ${CONTACT.city}: <a href="${tel(CONTACT.phone)}" class="${LINK}">${CONTACT.phone}</a> &middot; Mobile <a href="${tel(CONTACT.mobile)}" class="${LINK}">${CONTACT.mobile}</a> &middot; <a href="mailto:${CONTACT.email}" class="${LINK}">${CONTACT.email}</a> &middot; Instagram <a href="${CONTACT.instagram}" class="${LINK}" target="_blank" rel="noopener">${CONTACT.instagramHandle}</a>
+${indent}</p>`;
+
+function contactBlock(p) {
+  return `
+                    <div class="bg-surface-container p-8 my-10 border-l-2 border-primary">
+                        <h3 class="text-lg font-medium text-on-background mb-4">${esc(p.cta.heading)}</h3>
+                        <p class="text-sm text-on-surface-variant mb-6">
+                            ${esc(p.cta.text)}
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-on-surface">
+                            <div>
+                                <p class="font-semibold text-primary uppercase tracking-wider text-[11px] mb-2">Swiss Corporate Headquarters</p>
+                                <p><strong>${CONTACT.company}</strong></p>
+                                <p>${CONTACT.street}</p>
+                                <p>${CONTACT.postcode} ${CONTACT.city} &mdash; ${CONTACT.country}</p>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-primary uppercase tracking-wider text-[11px] mb-2">Direct Contact Channels</p>
+                                <p class="mb-1"><strong class="text-on-surface-variant">Telephone:</strong> <a href="${tel(CONTACT.phone)}" class="${LINK}">${CONTACT.phone}</a></p>
+                                <p class="mb-1"><strong class="text-on-surface-variant">Mobile:</strong> <a href="${tel(CONTACT.mobile)}" class="${LINK}">${CONTACT.mobile}</a></p>
+                                <p class="mb-1"><strong class="text-on-surface-variant">Email:</strong> <a href="mailto:${CONTACT.email}" class="${LINK}">${CONTACT.email}</a></p>
+                                <p><strong class="text-on-surface-variant">Social:</strong> <a href="${CONTACT.instagram}" class="${LINK}" target="_blank" rel="noopener">${CONTACT.instagramHandle}</a></p>
+                            </div>
+                        </div>
+                        <div class="mt-6 pt-6 border-t border-surface-container-highest">
+                            <a href="/?division=${encodeURIComponent(p.cta.division)}#contact" class="inline-block bg-primary text-white text-xs uppercase px-6 py-3 font-semibold tracking-wider hover:bg-primary-hover transition-colors">
+                                ${esc(p.cta.label)}
+                            </a>
+                        </div>
+                    </div>`;
+}
+
+function articleHtml(p) {
+  let body = p.body;
+  if (p.sources && p.sources.length) {
+    body += `
+                    <section id="sources">
+                    <h2>Sources</h2>
+                    <ul>
+${p.sources.map(([t, u]) => `                        <li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('\n')}
+                    </ul>
+                    </section>
+`;
+  }
+  const takeaways = `
+                    <div class="stat-highlight">
+                        <p class="font-eyebrow text-eyebrow uppercase text-primary mb-2">Key Takeaways</p>
+                        <ul style="margin-bottom:0">
+${p.takeaways.map(t => `                            <li>${esc(t)}</li>`).join('\n')}
+                        </ul>
+                    </div>
+`;
+  const related = `
+                    <p><strong>Related reading:</strong> ${p.related.map(r => `<a href="../${r}/">${esc(bySlug[r].title)}</a>`).join(' &middot; ')}</p>
+`;
+  const disclaimer = p.disclaimer ? `\n\n                    <p><em>${esc(p.disclaimer)}</em></p>` : '';
+  return `        <!-- ══════════════════════════════════════════════════
+             FULL ARTICLE: ${p.title.toUpperCase()}
+        ══════════════════════════════════════════════════ -->
+        <article id="article-${p.slug}" class="py-sp-xl">
+            <div class="max-w-[960px] mx-auto px-sp-md">
+                <div class="mb-10 pb-8 border-b border-surface-container-highest">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="font-eyebrow text-eyebrow uppercase text-primary tracking-widest">${esc(p.eyebrow)}</span>
+                        <span class="text-xs text-on-surface-variant">|</span>
+                        <span class="text-xs text-on-surface-variant">Published <time datetime="${p.datePublished}">${esc(p.publishedLabel)}</time></span>
+                        <span class="text-xs text-on-surface-variant">|</span>
+                        <span class="text-xs text-on-surface-variant">${esc(p.readTime)}</span>
+                    </div>
+                    <h1 class="font-h1-mobile md:font-h1 text-h1-mobile md:text-h1 text-on-background tracking-tight mb-6">
+                        ${esc(p.title)}
+                    </h1>
+                    <div class="flex items-center justify-between flex-wrap gap-4 text-xs text-on-surface-variant">
+                        <p class="font-medium text-on-surface">${esc(p.byline)}</p>
+                        <a href="../" class="text-primary hover:underline uppercase text-[11px] font-semibold tracking-wider flex items-center gap-1">
+                            &larr; Back to all insights
+                        </a>
+                    </div>
+${contactStrip('                    ')}
+                </div>
+
+                <div class="article-content">
+${body}${takeaways}${related}${contactBlock(p)}${disclaimer}
+                </div>
+
+                <nav id="tf-post-nav" aria-label="More insights" class="mt-12 pt-8 border-t border-surface-container-highest flex justify-between items-center">
+                    <a href="../" class="${NAV_NEUTRAL}">
+                        &larr; All Articles
+                    </a>
+                    <a href="../" class="${NAV_NEUTRAL}">
+                        All Articles &rarr;
+                    </a>
+                </nav>
+            </div>
+        </article>`;
+}
+
+// ---------- page assembly ----------
+function headFor({ title, desc, canonical, type, p, jsonld, depth }) {
+  const metaArticle = type === 'article' ? `
+    <meta property="article:published_time" content="${p.datePublished}" />
+    <meta property="article:modified_time" content="${p.dateModified}" />
+    <meta property="article:section" content="${esc(p.section)}" />
+    <meta property="article:author" content="${CONTACT.company}" />${p.keywords.map(k => `\n    <meta property="article:tag" content="${esc(k)}" />`).join('')}` : '';
+  return `<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+
+<head>
+${gtag}    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>${esc(title)}</title>
+    <meta name="description" content="${esc(desc)}" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta name="author" content="${CONTACT.company}" />
+    <link rel="canonical" href="${canonical}" />
+${depth === 0 ? headAssets : deepen(headAssets)}
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="${CONTACT.company}" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:type" content="${type}" />
+    <meta property="og:title" content="${esc(title)}" />
+    <meta property="og:description" content="${esc(desc)}" />
+    <meta property="og:url" content="${canonical}" />
+    <meta property="og:image" content="${OG_IMAGE}" />
+    <meta property="og:image:alt" content="${CONTACT.company} logo" />${metaArticle}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="${esc(title)}" />
+    <meta name="twitter:description" content="${esc(desc)}" />
+    <meta name="twitter:image" content="${OG_IMAGE}" />
+
+    <!-- Structured data -->
+${jsonld}
+${headEnd}</head>
+`;
+}
+
+const MENU_SCRIPT = `    <script>
+        // Mobile menu toggle
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const menuPanel = document.getElementById('mobile-menu-panel');
+            if (menuBtn && menuPanel) {
+                menuBtn.addEventListener('click', () => menuPanel.classList.toggle('hidden'));
+            }
+        });
+    </script>`;
+
+function bodyShell(depth, mainInner, extraScript = '') {
+  return `
+<body class="min-h-screen flex flex-col">
+
+${depth === 0 ? header : deepen(header)}
+
+    <!-- Main Content Area -->
+    <main class="flex-1">
+
+${mainInner}
+
+    </main>
+
+${depth === 0 ? footer : deepen(footer)}
+
+${extraScript}${MENU_SCRIPT}
+
+</body>
+</html>
+`;
+}
+
+const ORG = {
+  '@type': ['Organization', 'FinancialService'], '@id': SITE + '/#organization', name: CONTACT.company, url: SITE + '/',
+  logo: { '@type': 'ImageObject', url: SITE + '/assets/images/Top-Logo.png' },
+  email: CONTACT.email, telephone: telNum(CONTACT.phone),
+  address: { '@type': 'PostalAddress', streetAddress: CONTACT.street, postalCode: CONTACT.postcode, addressLocality: CONTACT.city, addressRegion: 'ZG', addressCountry: CONTACT.countryCode },
+  contactPoint: [
+    { '@type': 'ContactPoint', telephone: telNum(CONTACT.phone), contactType: 'customer service', email: CONTACT.email, availableLanguage: ['en', 'de'] },
+    { '@type': 'ContactPoint', telephone: telNum(CONTACT.mobile), contactType: 'sales' }
+  ],
+  sameAs: [CONTACT.instagram]
+};
+
+// ---------- render everything in memory ----------
+const files = new Map(); // relative path -> content
+
+for (const p of posts) {
+  const art = articleHtml(p);
+  const text = stripTags((art.match(/<div class="article-content">([\s\S]*?)<div class="stat-highlight">\s*<p class="font-eyebrow text-eyebrow uppercase text-primary mb-2">Key Takeaways/) || ['', art])[1]);
+  p.words = words(text);
+  const graph = [
+    ORG,
+    {
+      '@type': 'BlogPosting', '@id': p.url + '#article', mainEntityOfPage: { '@type': 'WebPage', '@id': p.url },
+      url: p.url, headline: p.title, description: p.description, image: [OG_IMAGE],
+      datePublished: p.datePublished, dateModified: p.dateModified, inLanguage: p.language || 'en',
+      author: { '@id': SITE + '/#organization' }, publisher: { '@id': SITE + '/#organization' },
+      articleSection: p.section, keywords: p.keywords.join(', '), wordCount: p.words,
+      isPartOf: { '@type': 'Blog', '@id': BLOG + '#blog', name: BLOG_NAME, url: BLOG }
+    },
+    {
+      '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
+        { '@type': 'ListItem', position: 2, name: 'Insights', item: BLOG },
+        { '@type': 'ListItem', position: 3, name: p.title, item: p.url }
+      ]
+    }
+  ];
+  if (p.faqs.length) graph.push({
+    '@type': 'FAQPage', '@id': p.url + '#faq',
+    mainEntity: p.faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }))
+  });
+  files.set(p.slug + '/index.html',
+    headFor({ title: p.seoTitle, desc: p.description, canonical: p.url, type: 'article', p, depth: 1, jsonld: ld({ '@context': 'https://schema.org', '@graph': graph }) })
+    + bodyShell(1, postTabs(p) + '\n\n' + art));
+}
+
+// nav.js — tabs + prev/next for every article page, regenerated on each build.
+files.set('nav.js', `/* Generated by blog-src/build.js — do not edit by hand. Article tabs and prev/next links. */
+(function () {
+    var POSTS = ${JSON.stringify(posts.map(p => ({ s: p.slug, t: p.tab })))};
+    var ACTIVE = ${JSON.stringify(TAB_ACTIVE)};
+    var IDLE = ${JSON.stringify(TAB_IDLE)};
+    var PRIMARY = ${JSON.stringify(NAV_PRIMARY)};
+    var me = document.currentScript;
+    var slug = me ? me.getAttribute('data-slug') : '';
+    function link(href, cls, text, rel) {
+        var a = document.createElement('a');
+        a.href = href; a.className = cls; a.textContent = text;
+        if (rel) a.rel = rel;
+        return a;
+    }
+    var bar = document.getElementById('tf-topic-tabs');
+    if (bar) {
+        POSTS.forEach(function (p) {
+            var on = p.s === slug;
+            var a = link('../' + p.s + '/', on ? ACTIVE : IDLE, p.t);
+            a.id = 'tab-' + p.s;
+            if (on) a.setAttribute('aria-current', 'page');
+            bar.appendChild(a);
+            if (on) bar.scrollLeft = Math.max(0, a.offsetLeft - 24);
+        });
+    }
+    function fillPrevNext() {
+        var nav = document.getElementById('tf-post-nav');
+        var i = -1;
+        for (var k = 0; k < POSTS.length; k++) if (POSTS[k].s === slug) i = k;
+        if (!nav || i < 0) return;
+        var prev = POSTS[i - 1], next = POSTS[i + 1];
+        if (prev) nav.replaceChild(link('../' + prev.s + '/', PRIMARY, '\\u2190 Prev: ' + prev.t, 'prev'), nav.children[0]);
+        if (next) nav.replaceChild(link('../' + next.s + '/', PRIMARY, 'Next: ' + next.t + ' \\u2192', 'next'), nav.children[1]);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fillPrevNext); else fillPrevNext();
+})();
+`);
+
+// Index page
+const CARD_CLASS = 'bg-white border border-surface-container-highest p-8 flex flex-col justify-between hover:border-primary transition-all group cursor-pointer';
+const card = (p, n) => `                    <!-- Card ${n}: ${p.tab} -->
+                    <article class="${CARD_CLASS}" onclick="window.location.href='${p.slug}/'">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="font-eyebrow text-eyebrow uppercase text-primary tracking-widest">${esc(p.card.eyebrow)}</span>
+                                <span class="text-xs text-on-surface-variant">${esc(p.card.readTime)}</span>
+                            </div>
+                            <h2 class="font-h2-mobile text-h2-mobile text-on-background group-hover:text-primary transition-colors mb-4">
+                                <a href="${p.slug}/">${esc(p.card.title || p.title + '.')}</a>
+                            </h2>
+                            <p class="font-body text-body text-on-surface-variant line-clamp-3 mb-6">
+                                ${esc(p.card.excerpt)}
+                            </p>
+                        </div>
+                        <div class="pt-6 border-t border-surface-container flex items-center justify-between">
+                            <span class="text-xs text-on-surface-variant">${esc(p.card.footer)}</span>
+                            <a href="${p.slug}/" class="font-button text-button uppercase text-primary group-hover:underline" aria-label="Read article: ${esc(p.title)}">Read Article &rarr;</a>
+                        </div>
+                    </article>`;
+const listSection = `        <!-- ══════════════════════════════════════════════════
+             ARTICLE LIST VIEW
+        ══════════════════════════════════════════════════ -->
+        <section id="article-list-view" class="py-sp-xl" aria-label="All insights">
+            <div class="max-w-[1440px] mx-auto px-sp-md">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-sp-lg">
+
+${posts.map((p, i) => card(p, i + 1)).join('\n\n')}
+
+                </div>
+            </div>
+        </section>`;
+const heroWithContact = hero.replace(/(\n\s*<\/p>)(\n\s*<\/div>\n\s*<\/div>\n\s*<\/section>)$/, (_, a, b) => a + '\n' + contactStrip('                    ') + b);
+if (heroWithContact === hero) throw new Error('could not place contact line in hero.html');
+const LEGACY_SCRIPT = `    <script>
+        // Legacy URLs (/blog/?article=gold or /blog/#gold) now live on their own pages.
+        (function () {
+            var map = ${JSON.stringify(legacy)};
+            var q = new URLSearchParams(window.location.search).get('article');
+            var h = window.location.hash.replace('#', '');
+            var slug = map[q] || map[h];
+            if (slug) window.location.replace(slug + '/');
+        })();
+    </script>
+`;
+const indexGraph = [
+  ORG,
+  {
+    '@type': 'Blog', '@id': BLOG + '#blog', name: BLOG_NAME, url: BLOG, description: INDEX_BLOG_DESC,
+    inLanguage: 'en', publisher: { '@id': SITE + '/#organization' },
+    blogPost: posts.map(p => ({ '@type': 'BlogPosting', '@id': p.url + '#article', headline: p.title, url: p.url, datePublished: p.datePublished, dateModified: p.dateModified }))
+  },
+  { '@type': 'ItemList', itemListElement: posts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: p.url, name: p.title })) },
+  {
+    '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Insights', item: BLOG }
+    ]
+  }
+];
+files.set('index.html', headFor({ title: INDEX_TITLE, desc: INDEX_DESC, canonical: BLOG, type: 'website', depth: 0, jsonld: ld({ '@context': 'https://schema.org', '@graph': indexGraph }) })
+  + bodyShell(0, heroWithContact + '\n\n' + indexTabs() + '\n\n' + listSection, LEGACY_SCRIPT));
+
+files.set('sitemap-blog.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${BLOG}</loc><lastmod>${LATEST}</lastmod></url>
+${posts.map(p => `  <url><loc>${p.url}</loc><lastmod>${p.dateModified}</lastmod></url>`).join('\n')}
+</urlset>
+`);
+
+files.set('htaccess-redirects.txt', `# Add to the site's root .htaccess (Apache). Sends old ?article= URLs to the new pages with a 301.
+RewriteEngine On
+${posts.filter(p => p.legacyId).map(p => `RewriteCond %{QUERY_STRING} (^|&)article=${p.legacyId}(&|$)
+RewriteRule ^blog/?(index\\.html)?$ /blog/${p.slug}/? [R=301,L]`).join('\n')}
+`);
+
+// ---------- write + report what changed ----------
+const report = { NEW: [], CHANGED: [], UNCHANGED: [] };
+for (const [rel, content] of files) {
+  const f = path.join(OUT, rel);
+  const old = fs.existsSync(f) ? read(f) : null;
+  const kind = old === null ? 'NEW' : old === content ? 'UNCHANGED' : 'CHANGED';
+  report[kind].push(rel);
+  if (kind !== 'UNCHANGED') { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, content); }
+}
+const stale = fs.existsSync(OUT) ? fs.readdirSync(OUT).filter(d => fs.statSync(path.join(OUT, d)).isDirectory() && !bySlug[d]) : [];
+
+console.log(`\nBuilt ${posts.length} articles into ${OUT}\n`);
+for (const p of posts) console.log('  ' + p.datePublished + '  ' + p.slug.padEnd(60) + String(p.words).padStart(5) + ' words' + (p.faqs.length ? `  ${p.faqs.length} FAQs` : ''));
+for (const kind of ['NEW', 'CHANGED']) if (report[kind].length) console.log(`\n${kind} (upload these to /blog/ on the server):\n  ` + report[kind].join('\n  '));
+console.log(`\nUNCHANGED: ${report.UNCHANGED.length} files (no need to upload)`);
+if (stale.length && PRUNE) {
+  for (const d of stale) fs.rmSync(path.join(OUT, d), { recursive: true, force: true });
+  console.log('\nREMOVED (their article folder no longer exists):\n  ' + stale.join('\n  '));
+} else if (stale.length) console.log('\nOLD FOLDERS with no source article (delete from the server if the article was removed):\n  ' + stale.join('\n  '));
+if (warnings.length) console.log('\nWARNINGS:\n  ' + warnings.join('\n  '));
+
+// ---------- validate the output ----------
+console.log('\nValidating…');
+try {
+  const out = execFileSync(process.execPath, [path.join(SRC, 'validate.js'), OUT], { encoding: 'utf8' });
+  const problems = out.split('\n').filter(l => l.startsWith('PROBLEM'));
+  console.log(problems.length ? problems.join('\n') : '  all pages passed (' + out.trim().split('\n').pop() + ')');
+  if (problems.length) process.exitCode = 1;
+} catch (e) { console.log(e.stdout || e.message); process.exitCode = 1; }

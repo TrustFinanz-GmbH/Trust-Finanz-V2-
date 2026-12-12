@@ -1,0 +1,44 @@
+{
+  "title": "Mitigating Counterparty Risk via Swiss-Architected Bank Guarantees",
+  "seoTitle": "Bank Guarantees for Counterparty Risk | TrustFinanz",
+  "description": "How performance, advance payment and financial bank guarantees under URDG 758 secure international contracts without tying up cash in escrow.",
+  "datePublished": "2026-09-01",
+  "dateModified": "2026-12-02",
+  "publishedLabel": "Q3 2026",
+  "readTime": "9 Min Read",
+  "order": 8,
+  "legacyId": "trade-bg",
+  "language": "en",
+  "section": "Trust Trade Finance",
+  "eyebrow": "Risk Mitigation",
+  "byline": "By TrustFinanz Risk Advisory, Zug",
+  "tab": "Bank Guarantees",
+  "card": {
+    "eyebrow": "Risk Mitigation",
+    "readTime": "6 min read",
+    "excerpt": "Discover how coordinating top-tier Bank Guarantees (BGs) secures international contracts, mitigates risk, and optimizes capital efficiency for global entities.",
+    "footer": "Risk Advisory"
+  },
+  "keywords": [
+    "bank guarantee",
+    "performance guarantee",
+    "advance payment guarantee",
+    "URDG 758",
+    "counterparty risk"
+  ],
+  "takeaways": [
+    "A bank guarantee secures a contractual obligation with the bank's credit instead of the company's cash.",
+    "The main types are performance, advance payment and financial guarantees; international demand guarantees commonly follow URDG 758.",
+    "Replacing a cash escrow deposit with a guarantee keeps a company's funds liquid and working."
+  ],
+  "related": [
+    "bank-guarantee-sblc-mtn-australia",
+    "sblc-mt760-structuring"
+  ],
+  "cta": {
+    "heading": "Secure Your International Contracts",
+    "text": "TrustFinanz coordinates the issuance of top-tier Bank Guarantees, securing cross-border agreements without draining working capital.",
+    "label": "Request Risk Mitigation Advisory",
+    "division": "Trust Trade Finance"
+  }
+}
