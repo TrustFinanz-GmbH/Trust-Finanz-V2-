@@ -76,4 +76,6 @@ If your hosting publishes straight from the repository (GitHub Pages, Netlify, V
 - JSON-LD: Organization, BlogPosting and BreadcrumbList, plus FAQPage when there is a `<section id="faq">`.
 - A contact line under the byline, Key Takeaways, Sources, Related reading, the full contact box and the disclaimer.
 
+The build also keeps the site-root SEO files in step: it rewrites the blog URLs in `/sitemap.xml` (other pages are left as they are), adds the blog sitemap to `/robots.txt` once, and adds each new article to `/llms.txt` (the file AI assistants read).
+
 Contact details (phones, email, Instagram and address) are set once at the top of `build.js` in `CONTACT`.

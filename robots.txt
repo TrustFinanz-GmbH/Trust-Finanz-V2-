@@ -4,3 +4,4 @@ Disallow: /admin/
 Disallow: /database/
 
 Sitemap: https://www.trustfinanz.ch/sitemap.xml
+Sitemap: https://www.trustfinanz.ch/blog/sitemap-blog.xml

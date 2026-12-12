@@ -491,6 +491,39 @@ ${posts.filter(p => p.legacyId).map(p => `RewriteCond %{QUERY_STRING} (^|&)artic
 RewriteRule ^blog/?(index\\.html)?$ /blog/${p.slug}/? [R=301,L]`).join('\n')}
 `);
 
+// ---------- site-root files: sitemap.xml, robots.txt, llms.txt ----------
+// Only touched when they exist next to the output folder (the real site, not test builds).
+// Non-blog entries are kept exactly as they are; only the blog part is managed here.
+const ROOT = path.join(OUT, '..');
+const rootFile = f => fs.existsSync(path.join(ROOT, f)) ? read(path.join(ROOT, f)) : null;
+
+const siteMap = rootFile('sitemap.xml');
+if (siteMap) {
+  const blocks = siteMap.match(/[ \t]*<url>[\s\S]*?<\/url>\n?/g) || [];
+  const keep = blocks.filter(b => !b.includes('<loc>' + BLOG));
+  const urlBlock = (loc, mod) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${mod}</lastmod>\n  </url>\n`;
+  const blogBlocks = [urlBlock(BLOG, LATEST), ...posts.map(p => urlBlock(p.url, p.dateModified))];
+  const head = siteMap.slice(0, siteMap.indexOf(blocks[0] || '</urlset>'));
+  files.set('../sitemap.xml', head + keep.map(b => b.replace(/\n?$/, '\n')).join('') + blogBlocks.join('') + '</urlset>\n');
+}
+
+const robots = rootFile('robots.txt');
+const BLOG_SITEMAP_LINE = `Sitemap: ${BLOG}sitemap-blog.xml`;
+if (robots !== null && !robots.includes(BLOG_SITEMAP_LINE)) {
+  files.set('../robots.txt', robots.replace(/\s*$/, '\n') + BLOG_SITEMAP_LINE + '\n');
+}
+
+// llms.txt (read by AI assistants): add any article that is not listed yet under "## More insights".
+const llms = rootFile('llms.txt');
+if (llms !== null) {
+  const missing = posts.filter(p => !llms.includes(p.url));
+  if (missing.length) {
+    const lines = missing.map(p => `- [${p.title}](${p.url}): ${p.description}`).join('\n') + '\n';
+    const m = llms.match(/## More insights\n[\s\S]*?\n(?=\n## |\s*$)/);
+    files.set('../llms.txt', m ? llms.replace(m[0], m[0] + lines) : llms.replace(/\s*$/, '\n\n## More insights\n\n') + lines);
+  }
+}
+
 // ---------- write + report what changed ----------
 const report = { NEW: [], CHANGED: [], UNCHANGED: [] };
 for (const [rel, content] of files) {
@@ -504,7 +537,7 @@ const stale = fs.existsSync(OUT) ? fs.readdirSync(OUT).filter(d => fs.statSync(p
 
 console.log(`\nBuilt ${posts.length} articles into ${OUT}\n`);
 for (const p of posts) console.log('  ' + p.datePublished + '  ' + p.slug.padEnd(60) + String(p.words).padStart(5) + ' words' + (p.faqs.length ? `  ${p.faqs.length} FAQs` : ''));
-for (const kind of ['NEW', 'CHANGED']) if (report[kind].length) console.log(`\n${kind} (upload these to /blog/ on the server):\n  ` + report[kind].join('\n  '));
+for (const kind of ['NEW', 'CHANGED']) if (report[kind].length) console.log(`\n${kind} (upload these; paths are relative to /blog/):\n  ` + report[kind].join('\n  '));
 console.log(`\nUNCHANGED: ${report.UNCHANGED.length} files (no need to upload)`);
 if (stale.length && PRUNE) {
   for (const d of stale) fs.rmSync(path.join(OUT, d), { recursive: true, force: true });
