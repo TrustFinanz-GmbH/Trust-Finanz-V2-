@@ -29,8 +29,8 @@
         for (var k = 0; k < POSTS.length; k++) if (POSTS[k].s === slug) i = k;
         if (!nav || i < 0) return;
         var prev = POSTS[i - 1], next = POSTS[i + 1];
-        if (prev) nav.replaceChild(link('../' + prev.s + '/', PRIMARY, '\u2190 Prev: ' + prev.t, 'prev'), nav.children[0]);
-        if (next) nav.replaceChild(link('../' + next.s + '/', PRIMARY, 'Next: ' + next.t + ' \u2192', 'next'), nav.children[1]);
+        if (prev) nav.replaceChild(link('../' + prev.s + '/', PRIMARY, '\u2190 ' + "Prev: " + prev.t, 'prev'), nav.children[0]);
+        if (next) nav.replaceChild(link('../' + next.s + '/', PRIMARY, "Next: " + next.t + ' \u2192', 'next'), nav.children[1]);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fillPrevNext); else fillPrevNext();
 })();

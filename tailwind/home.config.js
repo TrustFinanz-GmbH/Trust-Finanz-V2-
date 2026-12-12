@@ -93,6 +93,6 @@ module.exports = Object.assign({
         }
       }
     }, {
-  content: ["index.html", "assets/js/*.js"],
+  content: ["index.html", "de/index.html", "assets/js/*.js"],
   plugins: [require('@tailwindcss/forms'), require('@tailwindcss/container-queries')],
 });

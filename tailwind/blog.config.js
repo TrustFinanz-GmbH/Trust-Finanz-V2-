@@ -48,6 +48,6 @@ module.exports = Object.assign({
                 }
             }
         }, {
-  content: ["blog/**/*.html", "blog/**/*.js", "blog-src/template/*.html", "blog-src/build.js", "blog-src/articles/**/*", "assets/js/*.js"],
+  content: ["blog/**/*.html", "blog/**/*.js", "blog-src/template/*.html", "blog-src/template/de/*.html", "de/blog/**/*.html", "de/blog/**/*.js", "blog-src/build.js", "blog-src/articles/**/*", "assets/js/*.js"],
   plugins: [],
 });

@@ -93,6 +93,6 @@ module.exports = Object.assign({
                 }
             }
         }, {
-  content: ["precious-metals/index.html", "real-estate/index.html", "assets/js/*.js"],
+  content: ["precious-metals/index.html", "real-estate/index.html", "de/precious-metals/index.html", "de/real-estate/index.html", "assets/js/*.js"],
   plugins: [require('@tailwindcss/forms'), require('@tailwindcss/container-queries')],
 });

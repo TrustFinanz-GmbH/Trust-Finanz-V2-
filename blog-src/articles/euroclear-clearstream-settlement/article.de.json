@@ -1,0 +1,34 @@
+{
+  "title": "Abwicklungsarchitekturen von Euroclear und Clearstream verstehen",
+  "seoTitle": "Abwicklung über Euroclear & Clearstream erklärt | TrustFinanz",
+  "description": "Wie Euroclear und Clearstream Anleihen und MTN per Lieferung gegen Zahlung (DvP) abwickeln und verwahren und warum Clearingfähigkeit für Liquidität zählt.",
+  "publishedLabel": "Q3 2026",
+  "readTime": "6 Min. Lesezeit",
+  "section": "Trust Trade Finance",
+  "eyebrow": "Abwicklungsarchitekturen",
+  "byline": "Von TrustFinanz Settlement Advisory, Zug",
+  "tab": "Clearingsysteme",
+  "card": {
+    "eyebrow": "Abwicklungsarchitekturen",
+    "readTime": "6 Min. Lesezeit",
+    "excerpt": "Erfahren Sie, wie institutionelle Schuldinstrumente wie Anleihen und MTN über erstklassige globale Clearingsysteme abgesichert und reibungslos abgewickelt werden.",
+    "footer": "Marktinfrastruktur"
+  },
+  "keywords": [
+    "Euroclear",
+    "Clearstream",
+    "Lieferung gegen Zahlung",
+    "Abwicklung Anleihen",
+    "ICSD"
+  ],
+  "takeaways": [
+    "Euroclear und Clearstream sind die internationalen Zentralverwahrer, die Eurobonds und MTN abwickeln und verwahren.",
+    "Lieferung gegen Zahlung (DvP) bedeutet, dass Wertschriften nur dann übertragen werden, wenn auch die entsprechenden Barmittel fliessen, wodurch das Abwicklungsrisiko entfällt.",
+    "Ein Instrument, das nicht über diese Systeme abgewickelt werden kann, ist schwer zu verifizieren und schwer zu handeln."
+  ],
+  "cta": {
+    "heading": "Ausrichtung auf erstklassige Clearingsysteme",
+    "text": "Stellen Sie sicher, dass Ihre Unternehmensschuldinstrumente für eine reibungslose Abwicklung und globale Liquidität über Euroclear- und Clearstream-Architekturen strukturiert sind.",
+    "label": "Settlement Advisory anfragen"
+  }
+}

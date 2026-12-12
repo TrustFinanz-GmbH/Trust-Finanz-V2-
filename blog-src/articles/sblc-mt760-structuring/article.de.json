@@ -1,0 +1,34 @@
+{
+  "title": "Strukturierung von Standby Letters of Credit (MT760) für den grenzüberschreitenden Handel",
+  "seoTitle": "SBLC-Strukturierung (MT760) im Aussenhandel | TrustFinanz",
+  "description": "Was ein Standby Letter of Credit (SBLC) ist, wie die Übermittlung per SWIFT MT760 funktioniert und wie SBLCs Bardepots ersetzen und Betriebskapital freisetzen.",
+  "publishedLabel": "Q3 2026",
+  "readTime": "10 Min. Lesezeit",
+  "section": "Trust Trade Finance",
+  "eyebrow": "Architekturen der Handelsfinanzierung",
+  "byline": "Von TrustFinanz Capital Architectures, Zug",
+  "tab": "SBLC-Strukturierung",
+  "card": {
+    "eyebrow": "Handelsfinanzierung",
+    "readTime": "7 Min. Lesezeit",
+    "excerpt": "Erfahren Sie, wie die Strukturierung von Standby Letters of Credit (SBLC) über führende globale Institute den grenzüberschreitenden Handel beschleunigt und Risiken mindert.",
+    "footer": "Capital Architectures"
+  },
+  "keywords": [
+    "SBLC",
+    "Standby Letter of Credit",
+    "MT760",
+    "SWIFT MT760",
+    "Handelsfinanzierung"
+  ],
+  "takeaways": [
+    "Ein SBLC ist die Verpflichtung einer Bank, an einen Begünstigten zu zahlen, wenn ihr Kunde eine vertragliche Verpflichtung nicht erfüllt.",
+    "SBLCs werden von Bank zu Bank per SWIFT MT760 übermittelt, sodass beide Banken die Verpflichtung authentifizieren können.",
+    "Der Einsatz von Bankkredit statt Bardepots auf Treuhandkonten setzt Betriebskapital frei. TrustFinanz arrangiert SBLCs mit Banken, stellt sie aber nicht selbst aus."
+  ],
+  "cta": {
+    "heading": "SBLC-Architekturen entdecken",
+    "text": "TrustFinanz strukturiert massgeschneiderte SBLC- und Handelsfinanzierungsfazilitäten, zugeschnitten auf die Anforderungen der Lieferkette Ihres Unternehmens.",
+    "label": "Mit einem Berater für Handelsfinanzierung sprechen"
+  }
+}

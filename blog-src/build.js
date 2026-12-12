@@ -20,26 +20,65 @@ const { execFileSync } = require('child_process');
 const SRC = __dirname;
 const ARGS = process.argv.slice(2);
 const PRUNE = ARGS.includes('--prune');
-const OUT = path.resolve(ARGS.find(a => !a.startsWith('--')) || path.join(SRC, '..', 'blog'));
+// --lang=de builds the German blog at /de/blog/ from article.de.json + body.de.html.
+// The English build runs the German build automatically at the end (unless --no-de).
+const LANG = ARGS.includes('--lang=de') ? 'de' : 'en';
+const DE = LANG === 'de';
+const OUT = path.resolve(ARGS.find(a => !a.startsWith('--')) || (DE ? path.join(SRC, '..', 'de', 'blog') : path.join(SRC, '..', 'blog')));
 const SITE = 'https://www.trustfinanz.ch';
-const BLOG = SITE + '/blog/';
+const BLOG_EN = SITE + '/blog/';
+const BLOG_DE = SITE + '/de/blog/';
+const BLOG = DE ? BLOG_DE : BLOG_EN;
+const HOME = DE ? SITE + '/de/' : SITE + '/';
+const SITE_PREFIX = DE ? '/de/' : '/'; // root-absolute links to the site pages in this language
 const OG_IMAGE = SITE + '/assets/images/Logo-Top.jpg';
-const BLOG_NAME = 'TrustFinanz Market Insights & Institutional Research';
 const DIVISIONS = ['Trust Gold', 'Trust Trade Finance', 'Trust Real Estate', 'General Inquiry']; // options of the contact form on the home page
+
+// Interface text in each language. Article text lives in the article folders.
+const I18N = {
+  en: {
+    htmlLang: 'en', inLanguage: 'en', ogLocale: 'en_GB', country: 'Switzerland',
+    blogName: 'TrustFinanz Market Insights & Institutional Research',
+    indexTitle: 'Gold, SBLC, Bank Guarantee & MTN Insights | TrustFinanz Zug',
+    indexDesc: 'Guides on LBMA Good Delivery gold bars, OTC bullion, SBLC MT760, bank guarantees, MTNs, Euroclear settlement and real estate finance, from Zug, Switzerland.',
+    indexBlogDesc: 'Institutional briefings from TrustFinanz GmbH in Zug, Switzerland on physical gold, LBMA Good Delivery bars, OTC bullion, SBLC MT760, bank guarantees, performance bonds, MTNs and real estate capital, including guides for Australian businesses.',
+    allArticles: 'All Articles', published: 'Published', backToAll: '&larr; Back to all insights',
+    speakTo: 'Speak to', mobile: 'Mobile', hq: 'Swiss Corporate Headquarters', channels: 'Direct Contact Channels',
+    telLabel: 'Telephone:', mobileLabel: 'Mobile:', emailLabel: 'Email:', socialLabel: 'Social:',
+    sources: 'Sources', takeaways: 'Key Takeaways', related: 'Related reading:', readArticle: 'Read Article &rarr;', readArticleAria: 'Read article: ',
+    prev: 'Prev: ', next: 'Next: ', topicsAria: 'Article topics', moreAria: 'More insights', listAria: 'All insights',
+    home: 'Home', insights: 'Insights', langSwitchAria: 'Language'
+  },
+  de: {
+    htmlLang: 'de-CH', inLanguage: 'de-CH', ogLocale: 'de_CH', country: 'Schweiz',
+    blogName: 'TrustFinanz Insights & Analysen',
+    indexTitle: 'SBLC, Bankgarantien, MTN & Gold: Insights | TrustFinanz Zug',
+    indexDesc: 'Fachbeiträge zu Standby Letters of Credit (SBLC MT760), Bankgarantien, MTN, LBMA-Goldbarren, Euroclear-Abwicklung und Immobilienfinanzierung aus Zug.',
+    indexBlogDesc: 'Fachbeiträge der TrustFinanz GmbH in Zug, Schweiz, zu Standby Letters of Credit (SBLC MT760), Bankgarantien, Erfüllungsgarantien, Medium Term Notes, physischem Gold, LBMA-Good-Delivery-Barren und Immobilienkapital, inklusive Leitfäden für australische Unternehmen.',
+    allArticles: 'Alle Artikel', published: 'Veröffentlicht', backToAll: '&larr; Zurück zu allen Insights',
+    speakTo: 'Sprechen Sie mit', mobile: 'Mobil', hq: 'Hauptsitz in der Schweiz', channels: 'Direkte Kontaktwege',
+    telLabel: 'Telefon:', mobileLabel: 'Mobil:', emailLabel: 'E-Mail:', socialLabel: 'Social Media:',
+    sources: 'Quellen', takeaways: 'Das Wichtigste in Kürze', related: 'Weiterführende Artikel:', readArticle: 'Artikel lesen &rarr;', readArticleAria: 'Artikel lesen: ',
+    prev: 'Zurück: ', next: 'Weiter: ', topicsAria: 'Artikelthemen', moreAria: 'Weitere Insights', listAria: 'Alle Insights',
+    home: 'Startseite', insights: 'Insights', langSwitchAria: 'Sprache'
+  }
+};
+const L = I18N[LANG];
+const BLOG_NAME = L.blogName;
 
 // Contact details used everywhere (header strip, contact block, JSON-LD). Change once here.
 const CONTACT = {
   company: 'TrustFinanz GmbH',
-  street: 'Chamerstrasse 176', postcode: '6300', city: 'Zug', country: 'Switzerland', countryCode: 'CH',
+  street: 'Chamerstrasse 176', postcode: '6300', city: 'Zug', country: L.country, countryCode: 'CH',
   phone: '+41 41 508 31 82', mobile: '+41 79 644 09 82', email: 'info@trustfinanz.ch',
   instagram: 'https://www.instagram.com/trustfinanz/', instagramHandle: '@trustfinanz'
 };
 const telNum = n => n.replace(/\s+/g, '');
 const tel = n => 'tel:' + telNum(n);
 
-const INDEX_TITLE = 'Gold, SBLC, Bank Guarantee & MTN Insights | TrustFinanz Zug';
-const INDEX_DESC = 'Guides on LBMA Good Delivery gold bars, OTC bullion, SBLC MT760, bank guarantees, MTNs, Euroclear settlement and real estate finance, from Zug, Switzerland.';
-const INDEX_BLOG_DESC = 'Institutional briefings from TrustFinanz GmbH in Zug, Switzerland on physical gold, LBMA Good Delivery bars, OTC bullion, SBLC MT760, bank guarantees, performance bonds, MTNs and real estate capital, including guides for Australian businesses.';
+const INDEX_TITLE = L.indexTitle;
+const INDEX_DESC = L.indexDesc;
+const INDEX_BLOG_DESC = L.indexBlogDesc;
 
 // ---------- helpers ----------
 const read = f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
@@ -56,13 +95,34 @@ const deepen = html => html
   .replace(/href="\.\/"/g, 'href="../"');
 
 // ---------- template (copied verbatim from the live blog page) ----------
-const T = f => read(path.join(SRC, 'template', f));
+// German pages use template/de/<file> when it exists, otherwise the shared file.
+const T = f => {
+  const de = path.join(SRC, 'template', 'de', f);
+  return read(DE && fs.existsSync(de) ? de : path.join(SRC, 'template', f));
+};
 const gtag = T('gtag.html');
-const headAssets = T('head-assets.html').replace(/\n$/, '');
+// German pages live one folder deeper (/de/blog/), so shared asset paths become root-absolute there.
+const headAssets = (DE ? T('head-assets.html').replace(/(href|src)="\.\.\/assets\//g, '$1="/assets/').replace(/url\('\.\.\/assets\//g, "url('/assets/") : T('head-assets.html')).replace(/\n$/, '');
 const header = T('header.html').replace(/\n$/, '');
 const footer = T('footer.html').replace(/\n$/, '');
 const hero = T('hero.html').replace(/\n$/, '');
 const headEnd = T('head-end.html'); // site-wide motion CSS/JS, loaded last in <head>
+
+// ---------- language switch + hreflang ----------
+// Each page links to its counterpart in the other language (or that language's blog index).
+const hasDe = dir => fs.existsSync(path.join(dir, 'article.de.json')) && fs.existsSync(path.join(dir, 'body.de.html'));
+function langSwitch(enUrl, deUrl) {
+  const path_ = u => u.replace(SITE, '');
+  const link = (code, url, label) => (code === LANG
+    ? `<a href="${path_(url)}" hreflang="${code}" lang="${code}" aria-current="true">${label}</a>`
+    : `<a href="${path_(url)}" hreflang="${code}" lang="${code}">${label}</a>`);
+  return `            <nav class="tf-lang" aria-label="${L.langSwitchAria}">${link('en', enUrl, 'EN')}<span class="tf-lang-sep" aria-hidden="true">|</span>${link('de', deUrl, 'DE')}</nav>`;
+}
+const withSwitch = (html, enUrl, deUrl) => html.replace('<!--LANG_SWITCH-->', langSwitch(enUrl, deUrl));
+const hreflang = (enUrl, deUrl) => deUrl ? `
+    <link rel="alternate" hreflang="en" href="${enUrl}" />
+    <link rel="alternate" hreflang="de" href="${deUrl}" />
+    <link rel="alternate" hreflang="x-default" href="${enUrl}" />` : '';
 
 // ---------- load + check articles ----------
 const errors = [], warnings = [];
@@ -74,14 +134,26 @@ for (const slug of fs.readdirSync(ART).sort()) {
   const dir = path.join(ART, slug);
   if (slug.startsWith('_') || slug.startsWith('.') || !fs.statSync(dir).isDirectory()) continue;
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) { err(slug, 'folder name must be lowercase words joined by hyphens (it becomes the URL)'); continue; }
+  if (DE && !hasDe(dir)) continue; // no German version yet: the English page stays the only one
   let p;
   try { p = JSON.parse(read(path.join(dir, 'article.json'))); } catch (e) { err(slug, 'article.json: ' + e.message); continue; }
-  try { p.body = read(path.join(dir, 'body.html')).replace(/\s+$/, '') + '\n'; } catch (e) { err(slug, 'body.html missing'); continue; }
+  if (DE) {
+    // German fields override the English ones; dates, related, order, cta.division are inherited.
+    let d;
+    try { d = JSON.parse(read(path.join(dir, 'article.de.json'))); } catch (e) { err(slug, 'article.de.json: ' + e.message); continue; }
+    p = Object.assign({}, p, d, { card: Object.assign({}, p.card, d.card), cta: Object.assign({}, p.cta, d.cta, { division: p.cta && p.cta.division }) });
+    p.language = 'de-CH';
+  }
+  try { p.body = read(path.join(dir, DE ? 'body.de.html' : 'body.html')).replace(/\s+$/, '') + '\n'; } catch (e) { err(slug, (DE ? 'body.de.html' : 'body.html') + ' missing'); continue; }
   p.slug = slug;
   p.url = BLOG + slug + '/';
+  p.enUrl = BLOG_EN + slug + '/';
+  p.deUrl = DE || hasDe(dir) ? BLOG_DE + slug + '/' : null;
   posts.push(p);
 }
 const bySlug = Object.fromEntries(posts.map(p => [p.slug, p]));
+// German build: only link to related articles that have a German version too.
+if (DE) for (const p of posts) if (Array.isArray(p.related)) p.related = p.related.filter(r => bySlug[r]);
 
 const REQUIRED = ['title', 'seoTitle', 'description', 'datePublished', 'publishedLabel', 'readTime', 'section', 'eyebrow', 'byline', 'tab', 'card', 'keywords', 'takeaways', 'related', 'cta'];
 const unesc = s => s.replace(/&amp;/g, '&');
@@ -139,7 +211,7 @@ function tabsNav(inner, id) {
   return `        <!-- ══════════════════════════════════════════════════
              TOPIC TABS / SELECTOR
         ══════════════════════════════════════════════════ -->
-        <nav aria-label="Article topics" class="bg-white border-b border-surface-container-highest sticky top-20 z-40">
+        <nav aria-label="${L.topicsAria}" class="bg-white border-b border-surface-container-highest sticky top-20 z-40">
             <div class="max-w-[1440px] mx-auto px-sp-md">
                 <div${id ? ` id="${id}"` : ''} class="flex items-center gap-2 overflow-x-auto py-4 scrollbar-none">
 ${inner}
@@ -151,13 +223,13 @@ const tabLink = (href, id, label, on) => `                    <a href="${href}" 
                         ${label}
                     </a>`;
 // Index: every tab is static. Article pages: "All Articles" is static, nav.js adds the rest.
-const indexTabs = () => tabsNav([tabLink('./', 'tab-all', 'All Articles', true), ...posts.map(p => tabLink(p.slug + '/', 'tab-' + p.slug, esc(p.tab), false))].join('\n'));
-const postTabs = p => tabsNav(tabLink('../', 'tab-all', 'All Articles', false), 'tf-topic-tabs') + `
+const indexTabs = () => tabsNav([tabLink('./', 'tab-all', L.allArticles, true), ...posts.map(p => tabLink(p.slug + '/', 'tab-' + p.slug, esc(p.tab), false))].join('\n'));
+const postTabs = p => tabsNav(tabLink('../', 'tab-all', L.allArticles, false), 'tf-topic-tabs') + `
         <script src="../nav.js" data-slug="${p.slug}"></script>`;
 
 // One-line contact strip (post header + index hero), using existing utility classes only.
 const contactStrip = indent => `${indent}<p class="mt-4 text-xs text-on-surface-variant">
-${indent}    Speak to ${CONTACT.company}, ${CONTACT.city}: <a href="${tel(CONTACT.phone)}" class="${LINK}">${CONTACT.phone}</a> &middot; Mobile <a href="${tel(CONTACT.mobile)}" class="${LINK}">${CONTACT.mobile}</a> &middot; <a href="mailto:${CONTACT.email}" class="${LINK}">${CONTACT.email}</a> &middot; Instagram <a href="${CONTACT.instagram}" class="${LINK}" target="_blank" rel="noopener">${CONTACT.instagramHandle}</a>
+${indent}    ${L.speakTo} ${CONTACT.company}, ${CONTACT.city}: <a href="${tel(CONTACT.phone)}" class="${LINK}">${CONTACT.phone}</a> &middot; ${L.mobile} <a href="${tel(CONTACT.mobile)}" class="${LINK}">${CONTACT.mobile}</a> &middot; <a href="mailto:${CONTACT.email}" class="${LINK}">${CONTACT.email}</a> &middot; Instagram <a href="${CONTACT.instagram}" class="${LINK}" target="_blank" rel="noopener">${CONTACT.instagramHandle}</a>
 ${indent}</p>`;
 
 function contactBlock(p) {
@@ -170,21 +242,21 @@ function contactBlock(p) {
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-on-surface">
                             <div>
-                                <p class="font-semibold text-primary uppercase tracking-wider text-[11px] mb-2">Swiss Corporate Headquarters</p>
+                                <p class="font-semibold text-primary uppercase tracking-wider text-[11px] mb-2">${L.hq}</p>
                                 <p><strong>${CONTACT.company}</strong></p>
                                 <p>${CONTACT.street}</p>
                                 <p>${CONTACT.postcode} ${CONTACT.city} &mdash; ${CONTACT.country}</p>
                             </div>
                             <div>
-                                <p class="font-semibold text-primary uppercase tracking-wider text-[11px] mb-2">Direct Contact Channels</p>
-                                <p class="mb-1"><strong class="text-on-surface-variant">Telephone:</strong> <a href="${tel(CONTACT.phone)}" class="${LINK}">${CONTACT.phone}</a></p>
-                                <p class="mb-1"><strong class="text-on-surface-variant">Mobile:</strong> <a href="${tel(CONTACT.mobile)}" class="${LINK}">${CONTACT.mobile}</a></p>
-                                <p class="mb-1"><strong class="text-on-surface-variant">Email:</strong> <a href="mailto:${CONTACT.email}" class="${LINK}">${CONTACT.email}</a></p>
-                                <p><strong class="text-on-surface-variant">Social:</strong> <a href="${CONTACT.instagram}" class="${LINK}" target="_blank" rel="noopener">${CONTACT.instagramHandle}</a></p>
+                                <p class="font-semibold text-primary uppercase tracking-wider text-[11px] mb-2">${L.channels}</p>
+                                <p class="mb-1"><strong class="text-on-surface-variant">${L.telLabel}</strong> <a href="${tel(CONTACT.phone)}" class="${LINK}">${CONTACT.phone}</a></p>
+                                <p class="mb-1"><strong class="text-on-surface-variant">${L.mobileLabel}</strong> <a href="${tel(CONTACT.mobile)}" class="${LINK}">${CONTACT.mobile}</a></p>
+                                <p class="mb-1"><strong class="text-on-surface-variant">${L.emailLabel}</strong> <a href="mailto:${CONTACT.email}" class="${LINK}">${CONTACT.email}</a></p>
+                                <p><strong class="text-on-surface-variant">${L.socialLabel}</strong> <a href="${CONTACT.instagram}" class="${LINK}" target="_blank" rel="noopener">${CONTACT.instagramHandle}</a></p>
                             </div>
                         </div>
                         <div class="mt-6 pt-6 border-t border-surface-container-highest">
-                            <a href="/?division=${encodeURIComponent(p.cta.division)}#contact" class="inline-block bg-primary text-white text-xs uppercase px-6 py-3 font-semibold tracking-wider hover:bg-primary-hover transition-colors">
+                            <a href="${SITE_PREFIX}?division=${encodeURIComponent(p.cta.division)}#contact" class="inline-block bg-primary text-white text-xs uppercase px-6 py-3 font-semibold tracking-wider hover:bg-primary-hover transition-colors">
                                 ${esc(p.cta.label)}
                             </a>
                         </div>
@@ -196,7 +268,7 @@ function articleHtml(p) {
   if (p.sources && p.sources.length) {
     body += `
                     <section id="sources">
-                    <h2>Sources</h2>
+                    <h2>${L.sources}</h2>
                     <ul>
 ${p.sources.map(([t, u]) => `                        <li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('\n')}
                     </ul>
@@ -205,14 +277,14 @@ ${p.sources.map(([t, u]) => `                        <li><a href="${esc(u)}" tar
   }
   const takeaways = `
                     <div class="stat-highlight">
-                        <p class="font-eyebrow text-eyebrow uppercase text-primary mb-2">Key Takeaways</p>
+                        <p class="font-eyebrow text-eyebrow uppercase text-primary mb-2">${L.takeaways}</p>
                         <ul style="margin-bottom:0">
 ${p.takeaways.map(t => `                            <li>${esc(t)}</li>`).join('\n')}
                         </ul>
                     </div>
 `;
   const related = `
-                    <p><strong>Related reading:</strong> ${p.related.map(r => `<a href="../${r}/">${esc(bySlug[r].title)}</a>`).join(' &middot; ')}</p>
+                    <p><strong>${L.related}</strong> ${p.related.map(r => `<a href="../${r}/">${esc(bySlug[r].title)}</a>`).join(' &middot; ')}</p>
 `;
   const disclaimer = p.disclaimer ? `\n\n                    <p><em>${esc(p.disclaimer)}</em></p>` : '';
   return `        <!-- ══════════════════════════════════════════════════
@@ -224,7 +296,7 @@ ${p.takeaways.map(t => `                            <li>${esc(t)}</li>`).join('\
                     <div class="flex items-center gap-3 mb-4">
                         <span class="font-eyebrow text-eyebrow uppercase text-primary tracking-widest">${esc(p.eyebrow)}</span>
                         <span class="text-xs text-on-surface-variant">|</span>
-                        <span class="text-xs text-on-surface-variant">Published <time datetime="${p.datePublished}">${esc(p.publishedLabel)}</time></span>
+                        <span class="text-xs text-on-surface-variant">${L.published} <time datetime="${p.datePublished}">${esc(p.publishedLabel)}</time></span>
                         <span class="text-xs text-on-surface-variant">|</span>
                         <span class="text-xs text-on-surface-variant">${esc(p.readTime)}</span>
                     </div>
@@ -234,7 +306,7 @@ ${p.takeaways.map(t => `                            <li>${esc(t)}</li>`).join('\
                     <div class="flex items-center justify-between flex-wrap gap-4 text-xs text-on-surface-variant">
                         <p class="font-medium text-on-surface">${esc(p.byline)}</p>
                         <a href="../" class="text-primary hover:underline uppercase text-[11px] font-semibold tracking-wider flex items-center gap-1">
-                            &larr; Back to all insights
+                            ${L.backToAll}
                         </a>
                     </div>
 ${contactStrip('                    ')}
@@ -244,12 +316,12 @@ ${contactStrip('                    ')}
 ${body}${takeaways}${related}${contactBlock(p)}${disclaimer}
                 </div>
 
-                <nav id="tf-post-nav" aria-label="More insights" class="mt-12 pt-8 border-t border-surface-container-highest flex justify-between items-center">
+                <nav id="tf-post-nav" aria-label="${L.moreAria}" class="mt-12 pt-8 border-t border-surface-container-highest flex justify-between items-center">
                     <a href="../" class="${NAV_NEUTRAL}">
-                        &larr; All Articles
+                        &larr; ${L.allArticles}
                     </a>
                     <a href="../" class="${NAV_NEUTRAL}">
-                        All Articles &rarr;
+                        ${L.allArticles} &rarr;
                     </a>
                 </nav>
             </div>
@@ -257,14 +329,14 @@ ${body}${takeaways}${related}${contactBlock(p)}${disclaimer}
 }
 
 // ---------- page assembly ----------
-function headFor({ title, desc, canonical, type, p, jsonld, depth }) {
+function headFor({ title, desc, canonical, type, p, jsonld, depth, hreflangTags }) {
   const metaArticle = type === 'article' ? `
     <meta property="article:published_time" content="${p.datePublished}" />
     <meta property="article:modified_time" content="${p.dateModified}" />
     <meta property="article:section" content="${esc(p.section)}" />
     <meta property="article:author" content="${CONTACT.company}" />${p.keywords.map(k => `\n    <meta property="article:tag" content="${esc(k)}" />`).join('')}` : '';
   return `<!DOCTYPE html>
-<html class="scroll-smooth" lang="en">
+<html class="scroll-smooth" lang="${L.htmlLang}">
 
 <head>
 ${gtag}    <meta charset="utf-8" />
@@ -273,12 +345,12 @@ ${gtag}    <meta charset="utf-8" />
     <meta name="description" content="${esc(desc)}" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <meta name="author" content="${CONTACT.company}" />
-    <link rel="canonical" href="${canonical}" />
+    <link rel="canonical" href="${canonical}" />${hreflangTags || ''}
 ${depth === 0 ? headAssets : deepen(headAssets)}
 
     <!-- Open Graph / Twitter -->
     <meta property="og:site_name" content="${CONTACT.company}" />
-    <meta property="og:locale" content="en_GB" />
+    <meta property="og:locale" content="${L.ogLocale}" />
     <meta property="og:type" content="${type}" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(desc)}" />
@@ -307,11 +379,12 @@ const MENU_SCRIPT = `    <script>
         });
     </script>`;
 
-function bodyShell(depth, mainInner, extraScript = '') {
+function bodyShell(depth, mainInner, extraScript = '', sw = ['', '']) {
+  const hdr = withSwitch(header, sw[0], sw[1]);
   return `
 <body class="min-h-screen flex flex-col">
 
-${depth === 0 ? header : deepen(header)}
+${depth === 0 ? hdr : deepen(hdr)}
 
     <!-- Main Content Area -->
     <main class="flex-1">
@@ -353,15 +426,15 @@ for (const p of posts) {
     {
       '@type': 'BlogPosting', '@id': p.url + '#article', mainEntityOfPage: { '@type': 'WebPage', '@id': p.url },
       url: p.url, headline: p.title, description: p.description, image: [OG_IMAGE],
-      datePublished: p.datePublished, dateModified: p.dateModified, inLanguage: p.language || 'en',
+      datePublished: p.datePublished, dateModified: p.dateModified, inLanguage: DE ? L.inLanguage : (p.language || 'en'),
       author: { '@id': SITE + '/#organization' }, publisher: { '@id': SITE + '/#organization' },
       articleSection: p.section, keywords: p.keywords.join(', '), wordCount: p.words,
       isPartOf: { '@type': 'Blog', '@id': BLOG + '#blog', name: BLOG_NAME, url: BLOG }
     },
     {
       '@type': 'BreadcrumbList', itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
-        { '@type': 'ListItem', position: 2, name: 'Insights', item: BLOG },
+        { '@type': 'ListItem', position: 1, name: L.home, item: HOME },
+        { '@type': 'ListItem', position: 2, name: L.insights, item: BLOG },
         { '@type': 'ListItem', position: 3, name: p.title, item: p.url }
       ]
     }
@@ -371,8 +444,8 @@ for (const p of posts) {
     mainEntity: p.faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }))
   });
   files.set(p.slug + '/index.html',
-    headFor({ title: p.seoTitle, desc: p.description, canonical: p.url, type: 'article', p, depth: 1, jsonld: ld({ '@context': 'https://schema.org', '@graph': graph }) })
-    + bodyShell(1, postTabs(p) + '\n\n' + art));
+    headFor({ title: p.seoTitle, desc: p.description, canonical: p.url, type: 'article', p, depth: 1, hreflangTags: hreflang(p.enUrl, p.deUrl), jsonld: ld({ '@context': 'https://schema.org', '@graph': graph }) })
+    + bodyShell(1, postTabs(p) + '\n\n' + art, '', [p.enUrl, p.deUrl || BLOG_DE]));
 }
 
 // nav.js — tabs + prev/next for every article page, regenerated on each build.
@@ -407,8 +480,8 @@ files.set('nav.js', `/* Generated by blog-src/build.js — do not edit by hand. 
         for (var k = 0; k < POSTS.length; k++) if (POSTS[k].s === slug) i = k;
         if (!nav || i < 0) return;
         var prev = POSTS[i - 1], next = POSTS[i + 1];
-        if (prev) nav.replaceChild(link('../' + prev.s + '/', PRIMARY, '\\u2190 Prev: ' + prev.t, 'prev'), nav.children[0]);
-        if (next) nav.replaceChild(link('../' + next.s + '/', PRIMARY, 'Next: ' + next.t + ' \\u2192', 'next'), nav.children[1]);
+        if (prev) nav.replaceChild(link('../' + prev.s + '/', PRIMARY, '\\u2190 ' + ${JSON.stringify(L.prev)} + prev.t, 'prev'), nav.children[0]);
+        if (next) nav.replaceChild(link('../' + next.s + '/', PRIMARY, ${JSON.stringify(L.next)} + next.t + ' \\u2192', 'next'), nav.children[1]);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fillPrevNext); else fillPrevNext();
 })();
@@ -432,13 +505,13 @@ const card = (p, n) => `                    <!-- Card ${n}: ${p.tab} -->
                         </div>
                         <div class="pt-6 border-t border-surface-container flex items-center justify-between">
                             <span class="text-xs text-on-surface-variant">${esc(p.card.footer)}</span>
-                            <a href="${p.slug}/" class="font-button text-button uppercase text-primary group-hover:underline" aria-label="Read article: ${esc(p.title)}">Read Article &rarr;</a>
+                            <a href="${p.slug}/" class="font-button text-button uppercase text-primary group-hover:underline" aria-label="${L.readArticleAria}${esc(p.title)}">${L.readArticle}</a>
                         </div>
                     </article>`;
 const listSection = `        <!-- ══════════════════════════════════════════════════
              ARTICLE LIST VIEW
         ══════════════════════════════════════════════════ -->
-        <section id="article-list-view" class="py-sp-xl" aria-label="All insights">
+        <section id="article-list-view" class="py-sp-xl" aria-label="${L.listAria}">
             <div class="max-w-[1440px] mx-auto px-sp-md">
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-sp-lg">
 
@@ -464,19 +537,20 @@ const indexGraph = [
   ORG,
   {
     '@type': 'Blog', '@id': BLOG + '#blog', name: BLOG_NAME, url: BLOG, description: INDEX_BLOG_DESC,
-    inLanguage: 'en', publisher: { '@id': SITE + '/#organization' },
+    inLanguage: L.inLanguage, publisher: { '@id': SITE + '/#organization' },
     blogPost: posts.map(p => ({ '@type': 'BlogPosting', '@id': p.url + '#article', headline: p.title, url: p.url, datePublished: p.datePublished, dateModified: p.dateModified }))
   },
   { '@type': 'ItemList', itemListElement: posts.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: p.url, name: p.title })) },
   {
     '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
-      { '@type': 'ListItem', position: 2, name: 'Insights', item: BLOG }
+      { '@type': 'ListItem', position: 1, name: L.home, item: HOME },
+      { '@type': 'ListItem', position: 2, name: L.insights, item: BLOG }
     ]
   }
 ];
-files.set('index.html', headFor({ title: INDEX_TITLE, desc: INDEX_DESC, canonical: BLOG, type: 'website', depth: 0, jsonld: ld({ '@context': 'https://schema.org', '@graph': indexGraph }) })
-  + bodyShell(0, heroWithContact + '\n\n' + indexTabs() + '\n\n' + listSection, LEGACY_SCRIPT));
+const anyDe = DE || posts.some(p => p.deUrl);
+files.set('index.html', headFor({ title: INDEX_TITLE, desc: INDEX_DESC, canonical: BLOG, type: 'website', depth: 0, hreflangTags: anyDe ? hreflang(BLOG_EN, BLOG_DE) : '', jsonld: ld({ '@context': 'https://schema.org', '@graph': indexGraph }) })
+  + bodyShell(0, heroWithContact + '\n\n' + indexTabs() + '\n\n' + listSection, DE ? '' : LEGACY_SCRIPT, [BLOG_EN, BLOG_DE]));
 
 files.set('sitemap-blog.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -485,7 +559,7 @@ ${posts.map(p => `  <url><loc>${p.url}</loc><lastmod>${p.dateModified}</lastmod>
 </urlset>
 `);
 
-files.set('htaccess-redirects.txt', `# Add to the site's root .htaccess (Apache). Sends old ?article= URLs to the new pages with a 301.
+if (!DE) files.set('htaccess-redirects.txt', `# Add to the site's root .htaccess (Apache). Sends old ?article= URLs to the new pages with a 301.
 RewriteEngine On
 ${posts.filter(p => p.legacyId).map(p => `RewriteCond %{QUERY_STRING} (^|&)article=${p.legacyId}(&|$)
 RewriteRule ^blog/?(index\\.html)?$ /blog/${p.slug}/? [R=301,L]`).join('\n')}
@@ -494,7 +568,8 @@ RewriteRule ^blog/?(index\\.html)?$ /blog/${p.slug}/? [R=301,L]`).join('\n')}
 // ---------- site-root files: sitemap.xml, robots.txt, llms.txt ----------
 // Only touched when they exist next to the output folder (the real site, not test builds).
 // Non-blog entries are kept exactly as they are; only the blog part is managed here.
-const ROOT = path.join(OUT, '..');
+const ROOT = DE ? path.join(OUT, '..', '..') : path.join(OUT, '..');
+const ROOT_REL = DE ? '../../' : '../'; // site-root files, relative to OUT
 const rootFile = f => fs.existsSync(path.join(ROOT, f)) ? read(path.join(ROOT, f)) : null;
 
 const siteMap = rootFile('sitemap.xml');
@@ -504,23 +579,23 @@ if (siteMap) {
   const urlBlock = (loc, mod) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${mod}</lastmod>\n  </url>\n`;
   const blogBlocks = [urlBlock(BLOG, LATEST), ...posts.map(p => urlBlock(p.url, p.dateModified))];
   const head = siteMap.slice(0, siteMap.indexOf(blocks[0] || '</urlset>'));
-  files.set('../sitemap.xml', head + keep.map(b => b.replace(/\n?$/, '\n')).join('') + blogBlocks.join('') + '</urlset>\n');
+  files.set(ROOT_REL + 'sitemap.xml', head + keep.map(b => b.replace(/\n?$/, '\n')).join('') + blogBlocks.join('') + '</urlset>\n');
 }
 
 const robots = rootFile('robots.txt');
 const BLOG_SITEMAP_LINE = `Sitemap: ${BLOG}sitemap-blog.xml`;
-if (robots !== null && !robots.includes(BLOG_SITEMAP_LINE)) {
-  files.set('../robots.txt', robots.replace(/\s*$/, '\n') + BLOG_SITEMAP_LINE + '\n');
+if (!DE && robots !== null && !robots.includes(BLOG_SITEMAP_LINE)) {
+  files.set(ROOT_REL + 'robots.txt', robots.replace(/\s*$/, '\n') + BLOG_SITEMAP_LINE + '\n');
 }
 
 // llms.txt (read by AI assistants): add any article that is not listed yet under "## More insights".
 const llms = rootFile('llms.txt');
-if (llms !== null) {
+if (!DE && llms !== null) {
   const missing = posts.filter(p => !llms.includes(p.url));
   if (missing.length) {
     const lines = missing.map(p => `- [${p.title}](${p.url}): ${p.description}`).join('\n') + '\n';
     const m = llms.match(/## More insights\n[\s\S]*?\n(?=\n## |\s*$)/);
-    files.set('../llms.txt', m ? llms.replace(m[0], m[0] + lines) : llms.replace(/\s*$/, '\n\n## More insights\n\n') + lines);
+    files.set(ROOT_REL + 'llms.txt', m ? llms.replace(m[0], m[0] + lines) : llms.replace(/\s*$/, '\n\n## More insights\n\n') + lines);
   }
 }
 
@@ -535,7 +610,7 @@ for (const [rel, content] of files) {
 }
 const stale = fs.existsSync(OUT) ? fs.readdirSync(OUT).filter(d => fs.statSync(path.join(OUT, d)).isDirectory() && !bySlug[d]) : [];
 
-console.log(`\nBuilt ${posts.length} articles into ${OUT}\n`);
+console.log(`\nBuilt ${posts.length} ${DE ? 'German' : 'English'} articles into ${OUT}\n`);
 for (const p of posts) console.log('  ' + p.datePublished + '  ' + p.slug.padEnd(60) + String(p.words).padStart(5) + ' words' + (p.faqs.length ? `  ${p.faqs.length} FAQs` : ''));
 for (const kind of ['NEW', 'CHANGED']) if (report[kind].length) console.log(`\n${kind} (upload these; paths are relative to /blog/):\n  ` + report[kind].join('\n  '));
 console.log(`\nUNCHANGED: ${report.UNCHANGED.length} files (no need to upload)`);
@@ -548,8 +623,17 @@ if (warnings.length) console.log('\nWARNINGS:\n  ' + warnings.join('\n  '));
 // ---------- validate the output ----------
 console.log('\nValidating…');
 try {
-  const out = execFileSync(process.execPath, [path.join(SRC, 'validate.js'), OUT], { encoding: 'utf8' });
+  const out = execFileSync(process.execPath, [path.join(SRC, 'validate.js'), OUT, DE ? '/de/blog/' : '/blog/'], { encoding: 'utf8' });
   const problems = out.split('\n').filter(l => l.startsWith('PROBLEM'));
   console.log(problems.length ? problems.join('\n') : '  all pages passed (' + out.trim().split('\n').pop() + ')');
   if (problems.length) process.exitCode = 1;
 } catch (e) { console.log(e.stdout || e.message); process.exitCode = 1; }
+
+// ---------- German blog ----------
+// After the English build, build /de/blog/ from the article.de.json + body.de.html files.
+if (!DE && !ARGS.includes('--no-de') && !ARGS.some(a => !a.startsWith('--')) && posts.some(p => p.deUrl)) {
+  console.log('\n──────── German blog (/de/blog/) ────────');
+  try {
+    execFileSync(process.execPath, [__filename, '--lang=de', ...(PRUNE ? ['--prune'] : [])], { stdio: 'inherit' });
+  } catch (e) { process.exitCode = 1; }
+}

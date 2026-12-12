@@ -1,4 +1,5 @@
-# Builds the blog pages in /blog from the article folders in /blog-src/articles,
+# Builds the blog pages in /blog (and the German blog in /de/blog from the
+# article.de.json + body.de.html files) from the article folders in /blog-src/articles,
 # then rebuilds the static Tailwind stylesheets in /assets/css (tw-*.css) so any
 # new classes used in pages or articles are included.
 # Runs automatically whenever blog-src/, any HTML page, the Tailwind configs or the
@@ -56,7 +57,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A blog sitemap.xml robots.txt llms.txt assets/css
+          git add -A blog de/blog sitemap.xml robots.txt llms.txt assets/css
           if git diff --cached --quiet; then
             echo "No page changes to save."
             exit 0

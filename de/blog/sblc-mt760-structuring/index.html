@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="de-CH">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7PG439HY6Z"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-7PG439HY6Z');
+</script>
+
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>SBLC-Strukturierung (MT760) im Aussenhandel | TrustFinanz</title>
+    <meta name="description" content="Was ein Standby Letter of Credit (SBLC) ist, wie die Übermittlung per SWIFT MT760 funktioniert und wie SBLCs Bardepots ersetzen und Betriebskapital freisetzen." />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta name="author" content="TrustFinanz GmbH" />
+    <link rel="canonical" href="https://www.trustfinanz.ch/de/blog/sblc-mt760-structuring/" />
+    <link rel="alternate" hreflang="en" href="https://www.trustfinanz.ch/blog/sblc-mt760-structuring/" />
+    <link rel="alternate" hreflang="de" href="https://www.trustfinanz.ch/de/blog/sblc-mt760-structuring/" />
+    <link rel="alternate" hreflang="x-default" href="https://www.trustfinanz.ch/blog/sblc-mt760-structuring/" />
+    <link rel="icon" type="image/png" href="/assets/images/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/assets/images/favicon-192.png" />
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300,0&display=swap" rel="stylesheet" />
+
+
+    <style>
+        @font-face {
+            font-family: 'Bahnschrift';
+            src: url('/assets/fonts/BahnschriftFont.ttf') format('truetype');
+            font-weight: 300 700;
+            font-display: swap;
+        }
+
+        body {
+            font-family: 'Bahnschrift', 'Inter', sans-serif;
+            background-color: #fbf8f8;
+            color: #111213;
+        }
+
+        .gold-bar {
+            height: 3px;
+            background: linear-gradient(90deg, transparent 0%, #C9A84C 20%, #F0D98A 50%, #C9A84C 80%, transparent 100%);
+        }
+
+        .article-content p {
+            margin-bottom: 1.5rem;
+            color: #2b2b2e;
+            font-size: 16px;
+            line-height: 1.8;
+            font-weight: 300;
+        }
+
+        .article-content h2 {
+            font-size: 26px;
+            font-weight: 400;
+            color: #111213;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            letter-spacing: -0.01em;
+        }
+
+        .article-content h3 {
+            font-size: 20px;
+            font-weight: 500;
+            color: #111213;
+            margin-top: 2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .article-content ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin-bottom: 1.75rem;
+            color: #2b2b2e;
+        }
+
+        .article-content li {
+            margin-bottom: 0.5rem;
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        .article-content blockquote {
+            border-left: 2px solid #bb0114;
+            padding-left: 1.5rem;
+            margin: 2rem 0;
+            color: #111213;
+            font-size: 18px;
+            font-weight: 300;
+            font-style: italic;
+        }
+
+        .article-content .stat-highlight {
+            background-color: #ffffff;
+            border: 1px solid #e3e1e0;
+            padding: 24px;
+            margin: 2rem 0;
+        }
+
+        /* Added for new content blocks only (ordered lists, inline links, tables). Existing rules untouched. */
+        .article-content ol {
+            list-style-type: decimal;
+            padding-left: 1.5rem;
+            margin-bottom: 1.75rem;
+            color: #2b2b2e;
+        }
+
+        .article-content p a:not([class]),
+        .article-content li a:not([class]) {
+            color: #bb0114;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        .article-content table {
+            width: 100%;
+            min-width: 640px;
+            border-collapse: collapse;
+            background-color: #ffffff;
+            border: 1px solid #e3e1e0;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #2b2b2e;
+        }
+
+        .article-content caption {
+            caption-side: bottom;
+            text-align: left;
+            font-size: 12px;
+            color: #5e5e62;
+            padding-top: 8px;
+        }
+
+        .article-content th,
+        .article-content td {
+            border: 1px solid #e3e1e0;
+            padding: 12px 14px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .article-content thead th {
+            background-color: #f5f3f2;
+            color: #111213;
+            font-weight: 500;
+        }
+
+        .article-content tbody th {
+            background-color: #fbf8f8;
+            color: #111213;
+            font-weight: 500;
+        }
+    </style>
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:site_name" content="TrustFinanz GmbH" />
+    <meta property="og:locale" content="de_CH" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="SBLC-Strukturierung (MT760) im Aussenhandel | TrustFinanz" />
+    <meta property="og:description" content="Was ein Standby Letter of Credit (SBLC) ist, wie die Übermittlung per SWIFT MT760 funktioniert und wie SBLCs Bardepots ersetzen und Betriebskapital freisetzen." />
+    <meta property="og:url" content="https://www.trustfinanz.ch/de/blog/sblc-mt760-structuring/" />
+    <meta property="og:image" content="https://www.trustfinanz.ch/assets/images/Logo-Top.jpg" />
+    <meta property="og:image:alt" content="TrustFinanz GmbH logo" />
+    <meta property="article:published_time" content="2026-09-01" />
+    <meta property="article:modified_time" content="2026-12-02" />
+    <meta property="article:section" content="Trust Trade Finance" />
+    <meta property="article:author" content="TrustFinanz GmbH" />
+    <meta property="article:tag" content="SBLC" />
+    <meta property="article:tag" content="Standby Letter of Credit" />
+    <meta property="article:tag" content="MT760" />
+    <meta property="article:tag" content="SWIFT MT760" />
+    <meta property="article:tag" content="Handelsfinanzierung" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="SBLC-Strukturierung (MT760) im Aussenhandel | TrustFinanz" />
+    <meta name="twitter:description" content="Was ein Standby Letter of Credit (SBLC) ist, wie die Übermittlung per SWIFT MT760 funktioniert und wie SBLCs Bardepots ersetzen und Betriebskapital freisetzen." />
+    <meta name="twitter:image" content="https://www.trustfinanz.ch/assets/images/Logo-Top.jpg" />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": [
+            "Organization",
+            "FinancialService"
+          ],
+          "@id": "https://www.trustfinanz.ch/#organization",
+          "name": "TrustFinanz GmbH",
+          "url": "https://www.trustfinanz.ch/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://www.trustfinanz.ch/assets/images/Top-Logo.png"
+          },
+          "email": "info@trustfinanz.ch",
+          "telephone": "+41415083182",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Chamerstrasse 176",
+            "postalCode": "6300",
+            "addressLocality": "Zug",
+            "addressRegion": "ZG",
+            "addressCountry": "CH"
+          },
+          "contactPoint": [
+            {
+              "@type": "ContactPoint",
+              "telephone": "+41415083182",
+              "contactType": "customer service",
+              "email": "info@trustfinanz.ch",
+              "availableLanguage": [
+                "en",
+                "de"
+              ]
+            },
+            {
+              "@type": "ContactPoint",
+              "telephone": "+41796440982",
+              "contactType": "sales"
+            }
+          ],
+          "sameAs": [
+            "https://www.instagram.com/trustfinanz/"
+          ]
+        },
+        {
+          "@type": "BlogPosting",
+          "@id": "https://www.trustfinanz.ch/de/blog/sblc-mt760-structuring/#article",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://www.trustfinanz.ch/de/blog/sblc-mt760-structuring/"
+          },
+          "url": "https://www.trustfinanz.ch/de/blog/sblc-mt760-structuring/",
+          "headline": "Strukturierung von Standby Letters of Credit (MT760) für den grenzüberschreitenden Handel",
+          "description": "Was ein Standby Letter of Credit (SBLC) ist, wie die Übermittlung per SWIFT MT760 funktioniert und wie SBLCs Bardepots ersetzen und Betriebskapital freisetzen.",
+          "image": [
+            "https://www.trustfinanz.ch/assets/images/Logo-Top.jpg"
+          ],
+          "datePublished": "2026-09-01",
+          "dateModified": "2026-12-02",
+          "inLanguage": "de-CH",
+          "author": {
+            "@id": "https://www.trustfinanz.ch/#organization"
+          },
+          "publisher": {
+            "@id": "https://www.trustfinanz.ch/#organization"
+          },
+          "articleSection": "Trust Trade Finance",
+          "keywords": "SBLC, Standby Letter of Credit, MT760, SWIFT MT760, Handelsfinanzierung",
+          "wordCount": 1038,
+          "isPartOf": {
+            "@type": "Blog",
+            "@id": "https://www.trustfinanz.ch/de/blog/#blog",
+            "name": "TrustFinanz Insights & Analysen",
+            "url": "https://www.trustfinanz.ch/de/blog/"
+          }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Startseite",
+              "item": "https://www.trustfinanz.ch/de/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Insights",
+              "item": "https://www.trustfinanz.ch/de/blog/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Strukturierung von Standby Letters of Credit (MT760) für den grenzüberschreitenden Handel",
+              "item": "https://www.trustfinanz.ch/de/blog/sblc-mt760-structuring/"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <link rel="stylesheet" href="/assets/css/motion.css" />
+    <script src="/assets/js/motion.js" defer></script>
+    <link rel="stylesheet" href="/assets/css/tw-blog.css" />
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-50 bg-white border-b border-surface-container-highest">
+        <div class="gold-bar"></div>
+        <div class="max-w-[1440px] mx-auto px-sp-md h-20 flex items-center justify-between">
+            <a href="/de/" class="flex items-center">
+                <img src="/assets/images/Logo-Top.jpg" alt="TrustFinanz GmbH" class="h-9 w-auto object-contain" />
+            </a>
+
+            <nav class="hidden md:flex items-center gap-8">
+                <a class="font-eyebrow text-eyebrow uppercase text-on-surface hover:text-primary transition-colors tracking-widest" href="/de/#about">Unternehmen</a>
+                <a class="font-eyebrow text-eyebrow uppercase text-on-surface hover:text-primary transition-colors tracking-widest" href="/de/#governance-protocol">Governance</a>
+                <a class="font-eyebrow text-eyebrow uppercase text-on-surface hover:text-primary transition-colors tracking-widest" href="../../precious-metals/">Trust Gold</a>
+                <a class="font-eyebrow text-eyebrow uppercase text-on-surface hover:text-primary transition-colors tracking-widest" href="../../trade-finance/">Trade Finance</a>
+                <a class="font-eyebrow text-eyebrow uppercase text-on-surface hover:text-primary transition-colors tracking-widest" href="../../real-estate/">Real Estate</a>
+                <a class="font-eyebrow text-eyebrow uppercase text-primary font-semibold tracking-widest" href="../">Insights</a>
+                <a class="font-eyebrow text-eyebrow uppercase text-on-surface hover:text-primary transition-colors tracking-widest" href="/de/#contact">Kontakt</a>
+            </nav>
+
+            <div class="tf-header-right">
+            <nav class="tf-lang" aria-label="Sprache"><a href="/blog/sblc-mt760-structuring/" hreflang="en" lang="en">EN</a><span class="tf-lang-sep" aria-hidden="true">|</span><a href="/de/blog/sblc-mt760-structuring/" hreflang="de" lang="de" aria-current="true">DE</a></nav>
+            <a class="hidden md:inline-flex bg-on-background text-white hover:bg-primary font-button text-button uppercase px-6 py-3 transition-colors tracking-wider" href="/de/#contact">
+                Kontakt
+            </a>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="md:hidden p-2 text-on-surface" aria-label="Navigation öffnen oder schliessen">
+                <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+            </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu-panel" class="hidden md:hidden bg-white border-b border-surface-container-highest px-sp-md py-6 flex flex-col gap-4">
+            <a class="font-eyebrow text-eyebrow uppercase text-on-surface hover:text-primary py-2" href="/de/#about">Unternehmen</a>
+            <a class="font-eyebrow text-eyebrow uppercase text-on-surface hover:text-primary py-2" href="/de/#governance-protocol">Governance</a>
+            <a class="font-eyebrow text-eyebrow uppercase text-on-surface hover:text-primary py-2" href="../../precious-metals/">Trust Gold</a>
+            <a class="font-eyebrow text-eyebrow uppercase text-on-surface hover:text-primary py-2" href="../../trade-finance/">Trade Finance</a>
+            <a class="font-eyebrow text-eyebrow uppercase text-on-surface hover:text-primary py-2" href="../../real-estate/">Real Estate</a>
+            <a class="font-eyebrow text-eyebrow uppercase text-primary font-semibold py-2" href="../">Insights</a>
+            <a class="font-eyebrow text-eyebrow uppercase text-on-surface hover:text-primary py-2" href="/de/#contact">Kontakt</a>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1">
+
+        <!-- ══════════════════════════════════════════════════
+             TOPIC TABS / SELECTOR
+        ══════════════════════════════════════════════════ -->
+        <nav aria-label="Artikelthemen" class="bg-white border-b border-surface-container-highest sticky top-20 z-40">
+            <div class="max-w-[1440px] mx-auto px-sp-md">
+                <div id="tf-topic-tabs" class="flex items-center gap-2 overflow-x-auto py-4 scrollbar-none">
+                    <a href="../" id="tab-all" class="topic-tab px-5 py-2.5 text-xs font-medium uppercase tracking-wider transition-colors bg-surface-container hover:bg-surface-container-high text-on-surface whitespace-nowrap">
+                        Alle Artikel
+                    </a>
+                </div>
+            </div>
+        </nav>
+        <script src="../nav.js" data-slug="sblc-mt760-structuring"></script>
+
+        <!-- ══════════════════════════════════════════════════
+             FULL ARTICLE: STRUKTURIERUNG VON STANDBY LETTERS OF CREDIT (MT760) FÜR DEN GRENZÜBERSCHREITENDEN HANDEL
+        ══════════════════════════════════════════════════ -->
+        <article id="article-sblc-mt760-structuring" class="py-sp-xl">
+            <div class="max-w-[960px] mx-auto px-sp-md">
+                <div class="mb-10 pb-8 border-b border-surface-container-highest">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="font-eyebrow text-eyebrow uppercase text-primary tracking-widest">Architekturen der Handelsfinanzierung</span>
+                        <span class="text-xs text-on-surface-variant">|</span>
+                        <span class="text-xs text-on-surface-variant">Veröffentlicht <time datetime="2026-09-01">Q3 2026</time></span>
+                        <span class="text-xs text-on-surface-variant">|</span>
+                        <span class="text-xs text-on-surface-variant">10 Min. Lesezeit</span>
+                    </div>
+                    <h1 class="font-h1-mobile md:font-h1 text-h1-mobile md:text-h1 text-on-background tracking-tight mb-6">
+                        Strukturierung von Standby Letters of Credit (MT760) für den grenzüberschreitenden Handel
+                    </h1>
+                    <div class="flex items-center justify-between flex-wrap gap-4 text-xs text-on-surface-variant">
+                        <p class="font-medium text-on-surface">Von TrustFinanz Capital Architectures, Zug</p>
+                        <a href="../" class="text-primary hover:underline uppercase text-[11px] font-semibold tracking-wider flex items-center gap-1">
+                            &larr; Zurück zu allen Insights
+                        </a>
+                    </div>
+                    <p class="mt-4 text-xs text-on-surface-variant">
+                        Sprechen Sie mit TrustFinanz GmbH, Zug: <a href="tel:+41415083182" class="hover:text-primary transition-colors font-medium">+41 41 508 31 82</a> &middot; Mobil <a href="tel:+41796440982" class="hover:text-primary transition-colors font-medium">+41 79 644 09 82</a> &middot; <a href="mailto:info@trustfinanz.ch" class="hover:text-primary transition-colors font-medium">info@trustfinanz.ch</a> &middot; Instagram <a href="https://www.instagram.com/trustfinanz/" class="hover:text-primary transition-colors font-medium" target="_blank" rel="noopener">@trustfinanz</a>
+                    </p>
+                </div>
+
+                <div class="article-content">
+                    <p class="font-body-large text-lg text-on-background font-normal leading-relaxed">
+                        Ein Standby Letter of Credit (SBLC) ist ein zentrales Finanzinstrument zur Besicherung internationaler Handelsverpflichtungen. Richtig strukturiert über hochsichere SWIFT-MT760-Protokolle, mindert er das Gegenparteirisiko wirksam, erschliesst Handelsliquidität und optimiert die Kapitaleffizienz globaler Unternehmen.
+                    </p>
+
+                    <div class="stat-highlight">
+                        <p class="font-eyebrow text-eyebrow uppercase text-primary mb-2">Management Summary</p>
+                        <p class="text-2xl font-light text-on-background mb-1">Handelsliquidität erschliessen</p>
+                        <p class="text-xs text-on-surface-variant">Indem Unternehmen über einen SBLC institutionellen Kredit nutzen, sichern sie Lieferkettenverträge ab, ohne liquide Betriebsmittel in Bardepots auf Treuhandkonten zu binden.</p>
+                    </div>
+
+                    <h2>Die Anatomie eines SBLC (MT760)</h2>
+                    <p>
+                        Grenzüberschreitende Transaktionen bergen naturgemäss besondere Rechtsordnungs-, Währungs- und Erfüllungsrisiken. Ein SBLC wirkt als eindeutige Bonitätsverstärkung. Von einer erstklassigen Bank ausgestellt, dient er als Zahlungsgarantie für den Fall, dass eine Partei eine bestimmte vertragliche Verpflichtung nicht erfüllt. Die Übermittlung dieses Instruments über das SWIFT-MT760-Protokoll gewährleistet eine Verifizierung von Bank zu Bank und schafft eine unveränderliche Aufzeichnung der finanziellen Verpflichtung.
+                    </p>
+
+                    <h2>Wie die SBLC-Strukturierung den globalen Handel beschleunigt</h2>
+                    <p>
+                        Ohne SBLC erfordert der internationale Handel oft hohe Barreserven auf Treuhandkonten, was das Betriebskapital eines Unternehmens stark einschränkt. Mit einem SBLC kann ein Unternehmen einen Lieferkettenvertrag über mehrere Millionen Dollar mit institutionellem Kredit absichern, statt eigene liquide Mittel zu binden. Dies erschliesst erhebliche Handelsliquidität, sodass das Unternehmen Kapital in Wachstum und Betrieb einsetzen kann, statt es in brachliegenden Sicherheitsleistungen zu halten.
+                    </p>
+
+                    <blockquote>
+                        «Ein über authentifizierte Bankkanäle ausgestellter SBLC überbrückt die Vertrauenslücke im globalen Handel mit hohen Volumen und ermöglicht es Handelsunternehmen, Lieferverträge abzusichern, ohne die Kapitaleffizienz zu beeinträchtigen.»
+                    </blockquote>
+
+                    <h2>Der Schweizer Vorteil bei Architekturen der Handelsfinanzierung</h2>
+                    <p>
+                        Verwurzelt im streng regulierten Schweizer Finanzsystem, fungiert Trust Trade Finance als struktureller Architekt für komplexe globale Handelsgeschäfte. Wir treten nicht selbst als Aussteller dieser Instrumente auf. Vielmehr stimmen wir uns direkt mit erstklassigen globalen Banken ab, um massgeschneiderte Liquiditätslösungen zu arrangieren.
+                    </p>
+
+                    <p>Unsere Methodik konzentriert sich auf:</p>
+                    <ul>
+                        <li><strong>Risikominderung:</strong> Globale Unternehmen mit genau den Instrumenten zusammenbringen, die zur Absicherung internationaler Verträge erforderlich sind.</li>
+                        <li><strong>Kapitaloptimierung:</strong> Kreditarchitekturen entwickeln, die den Cashflow von Unternehmen maximieren.</li>
+                        <li><strong>Konsequente Compliance:</strong> Sicherstellen, dass alle SWIFT-MT760-Übermittlungen kompromisslosen internationalen Bankstandards entsprechen.</li>
+                    </ul>
+
+                    <h2>So funktioniert eine SBLC-Transaktion Schritt für Schritt</h2>
+                    <ol>
+                        <li><strong>Handelsvertrag:</strong> Käufer und Verkäufer vereinbaren das Grundgeschäft und die SBLC-Bedingungen: Betrag, Währung, Verfall, anwendbare Regeln (ISP98 oder UCP 600) und die für eine Inanspruchnahme erforderlichen Dokumente.</li>
+                        <li><strong>Antrag und Kreditgenehmigung:</strong> Der Auftraggeber beauftragt seine Bank mit der Ausstellung des SBLC. Die Bank prüft vor der Genehmigung die Bonität des Auftraggebers, die Transaktion sowie allfällige Sicherheiten oder Kreditlinien.</li>
+                        <li><strong>Textentwurf:</strong> Die eröffnende Bank erstellt den Wortlaut, und der Begünstigte genehmigt ihn, damit die Bedingungen für eine Zahlungsaufforderung vor der Ausstellung klar sind.</li>
+                        <li><strong>Ausstellung per SWIFT MT760:</strong> Die eröffnende Bank sendet den SBLC als authentifizierte MT760-Nachricht an die Bank des Begünstigten (die avisierende Bank).</li>
+                        <li><strong>Avisierung und optionale Bestätigung:</strong> Die avisierende Bank prüft die Echtheit der Nachricht und avisiert den Begünstigten. Wünscht der Begünstigte zusätzliche Sicherheit, kann eine zweite Bank ihre Bestätigung hinzufügen.</li>
+                        <li><strong>Inanspruchnahme (nur bei Ausfall):</strong> Erfüllt der Auftraggeber seine Pflichten nicht, reicht der Begünstigte eine konforme Zahlungsaufforderung ein, und die Bank zahlt. Der Auftraggeber erstattet seiner Bank anschliessend den Betrag.</li>
+                    </ol>
+                    <h2>SBLC vs. Bankgarantie vs. Dokumentenakkreditiv</h2>
+                    <div class="overflow-x-auto my-8">
+                        <table>
+                            <thead>
+                                <tr><th>Instrument</th><th>Hauptzweck</th><th>Übliche ICC-Regeln</th><th>SWIFT-Nachricht</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Standby Letter of Credit (SBLC)</td><td>Absicherungszahlung, falls der Auftraggeber ausfällt</td><td>ISP98 oder UCP 600</td><td>MT760</td></tr>
+                                <tr><td>Bankgarantie (Garantie auf erstes Anfordern)</td><td>Sichert Leistungserfüllung, Anzahlungen oder Angebote ab</td><td>URDG 758</td><td>MT760</td></tr>
+                                <tr><td>Dokumentenakkreditiv (DLC)</td><td>Primäre Zahlung gegen Versanddokumente</td><td>UCP 600</td><td>MT700</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p>
+                        In der Praxis erfüllen ein SBLC und eine Bankgarantie eine ähnliche Funktion: Beide werden nur in Anspruch genommen, wenn etwas schiefläuft. Ein Dokumentenakkreditiv ist anders, denn es ist der vorgesehene Zahlungsweg für die Waren.
+                    </p>
+                    <h2>Wovon hängen die Kosten eines SBLC ab?</h2>
+                    <p>
+                        Banken erheben eine Ausstellungsgebühr, die meist als jährlicher Prozentsatz des SBLC-Betrags angegeben wird. Der Preis hängt von der Bonität des Auftraggebers, der Laufzeit, dem jeweiligen Länder- und Bankrisiko sowie davon ab, ob der Auftraggeber Barsicherheiten stellt oder eine bestehende Kreditlinie nutzt. Bestätigt eine zweite Bank das Instrument, kommt eine Bestätigungsgebühr hinzu.
+                    </p>
+                    <h2>Wie Sie einen echten SBLC erkennen und Betrug vermeiden</h2>
+                    <p>
+                        Echte SBLCs werden von regulierten Banken für reale Handelsgeschäfte ausgestellt, nachdem die Bank ihren eigenen Kunden geprüft hat. Seien Sie vorsichtig, wenn Ihnen Folgendes begegnet:
+                    </p>
+                    <ul>
+                        <li>Angebote, einen SBLC oder eine Bankgarantie zu «leasen», zu «mieten» oder zu «monetarisieren», die nicht an ein Grundgeschäft gebunden sind.</li>
+                        <li>Forderungen nach Vorabgebühren, bevor eine Bank die Transaktion geprüft hat.</li>
+                        <li>Versprechen garantierter Renditen oder «Private Placement»-Handelsprogramme, die durch Bankinstrumente finanziert werden.</li>
+                        <li>Druck, vom Verkäufer gelieferte Bankkontaktdaten zu akzeptieren statt der von der Bank selbst veröffentlichten Angaben.</li>
+                    </ul>
+                    <p>
+                        Verifizieren Sie ein Instrument immer direkt bei der eröffnenden Bank über deren offizielle Kanäle. TrustFinanz arbeitet ausschliesslich mit Instrumenten, die von regulierten Banken für echte zugrunde liegende Handelsgeschäfte ausgestellt werden.
+                    </p>
+                    <h2>Häufig gestellte Fragen</h2>
+                    <h3>Was ist MT760?</h3>
+                    <p>MT760 ist der SWIFT-Nachrichtentyp, den Banken für die Ausstellung von Garantien und Standby Letters of Credit verwenden. Es handelt sich um das Übermittlungsformat, nicht um das Instrument selbst.</p>
+                    <h3>Wer stellt einen SBLC aus?</h3>
+                    <p>Nur eine Bank (oder in manchen Märkten ein regulierter Versicherer bei Surety Bonds) kann einen SBLC ausstellen. Vermittler wie TrustFinanz strukturieren die Transaktion und stimmen sich mit Banken ab, stellen aber keine Instrumente aus.</p>
+                    <h3>Wie lange dauert die Ausstellung eines SBLC?</h3>
+                    <p>Sobald die Bank den Auftraggeber genehmigt hat und der Wortlaut vereinbart ist, kann die Ausstellung per MT760 rasch erfolgen. Die meiste Zeit beanspruchen Kreditgenehmigung, KYC und die Abstimmung des Textes, was von der Bank und der Transaktion abhängt.</p>
+
+                    <div class="stat-highlight">
+                        <p class="font-eyebrow text-eyebrow uppercase text-primary mb-2">Das Wichtigste in Kürze</p>
+                        <ul style="margin-bottom:0">
+                            <li>Ein SBLC ist die Verpflichtung einer Bank, an einen Begünstigten zu zahlen, wenn ihr Kunde eine vertragliche Verpflichtung nicht erfüllt.</li>
+                            <li>SBLCs werden von Bank zu Bank per SWIFT MT760 übermittelt, sodass beide Banken die Verpflichtung authentifizieren können.</li>
+                            <li>Der Einsatz von Bankkredit statt Bardepots auf Treuhandkonten setzt Betriebskapital frei. TrustFinanz arrangiert SBLCs mit Banken, stellt sie aber nicht selbst aus.</li>
+                        </ul>
+                    </div>
+
+                    <p><strong>Weiterführende Artikel:</strong> <a href="../bank-guarantee-sblc-mtn-australia/">Bankgarantie, SBLC und MTN in Australien: Der Leitfaden 2026</a> &middot; <a href="../bank-guarantees-counterparty-risk/">Minderung des Gegenparteirisikos durch in der Schweiz strukturierte Bankgarantien</a></p>
+
+                    <div class="bg-surface-container p-8 my-10 border-l-2 border-primary">
+                        <h3 class="text-lg font-medium text-on-background mb-4">SBLC-Architekturen entdecken</h3>
+                        <p class="text-sm text-on-surface-variant mb-6">
+                            TrustFinanz strukturiert massgeschneiderte SBLC- und Handelsfinanzierungsfazilitäten, zugeschnitten auf die Anforderungen der Lieferkette Ihres Unternehmens.
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-on-surface">
+                            <div>
+                                <p class="font-semibold text-primary uppercase tracking-wider text-[11px] mb-2">Hauptsitz in der Schweiz</p>
+                                <p><strong>TrustFinanz GmbH</strong></p>
+                                <p>Chamerstrasse 176</p>
+                                <p>6300 Zug &mdash; Schweiz</p>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-primary uppercase tracking-wider text-[11px] mb-2">Direkte Kontaktwege</p>
+                                <p class="mb-1"><strong class="text-on-surface-variant">Telefon:</strong> <a href="tel:+41415083182" class="hover:text-primary transition-colors font-medium">+41 41 508 31 82</a></p>
+                                <p class="mb-1"><strong class="text-on-surface-variant">Mobil:</strong> <a href="tel:+41796440982" class="hover:text-primary transition-colors font-medium">+41 79 644 09 82</a></p>
+                                <p class="mb-1"><strong class="text-on-surface-variant">E-Mail:</strong> <a href="mailto:info@trustfinanz.ch" class="hover:text-primary transition-colors font-medium">info@trustfinanz.ch</a></p>
+                                <p><strong class="text-on-surface-variant">Social Media:</strong> <a href="https://www.instagram.com/trustfinanz/" class="hover:text-primary transition-colors font-medium" target="_blank" rel="noopener">@trustfinanz</a></p>
+                            </div>
+                        </div>
+                        <div class="mt-6 pt-6 border-t border-surface-container-highest">
+                            <a href="/de/?division=Trust%20Trade%20Finance#contact" class="inline-block bg-primary text-white text-xs uppercase px-6 py-3 font-semibold tracking-wider hover:bg-primary-hover transition-colors">
+                                Mit einem Berater für Handelsfinanzierung sprechen
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <nav id="tf-post-nav" aria-label="Weitere Insights" class="mt-12 pt-8 border-t border-surface-container-highest flex justify-between items-center">
+                    <a href="../" class="text-xs uppercase tracking-widest text-on-surface hover:text-primary font-semibold">
+                        &larr; Alle Artikel
+                    </a>
+                    <a href="../" class="text-xs uppercase tracking-widest text-on-surface hover:text-primary font-semibold">
+                        Alle Artikel &rarr;
+                    </a>
+                </nav>
+            </div>
+        </article>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-on-background text-white mt-auto">
+        <div class="gold-bar"></div>
+        <div class="max-w-[1440px] mx-auto px-sp-md py-sp-xl">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-sp-lg">
+                <div class="col-span-1 md:col-span-1">
+                    <div style="background:#ffffff;padding:8px 16px;display:inline-flex;align-items:center;margin-bottom:20px;">
+                        <img src="/assets/images/Logo-Top.jpg" alt="TrustFinanz GmbH" class="h-8 w-auto object-contain" />
+                    </div>
+                    <p class="text-xs text-neutral-400 leading-relaxed">
+                        Chamerstrasse 176<br />
+                        6300 Zug &mdash; Schweiz
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-eyebrow text-eyebrow uppercase text-primary mb-4 tracking-widest">Geschäftsbereiche</h4>
+                    <ul class="flex flex-col gap-2 text-xs text-neutral-300">
+                        <li><a class="hover:text-primary transition-colors" href="../../precious-metals/">Trust Gold</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="../../trade-finance/">Trust Trade Finance</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="../../real-estate/">Trust Real Estate</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-eyebrow text-eyebrow uppercase text-primary mb-4 tracking-widest">Unternehmen</h4>
+                    <ul class="flex flex-col gap-2 text-xs text-neutral-300">
+                        <li><a class="hover:text-primary transition-colors" href="/de/#about">Unternehmen</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="/de/#governance-protocol">Governance &amp; AML/KYC</a></li>
+                        <li><a class="hover:text-primary transition-colors text-primary font-semibold" href="../">Insights &amp; Research</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="/de/#contact">Kontakt</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="/admin/">Admin-Konsole</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-eyebrow text-eyebrow uppercase text-primary mb-4 tracking-widest">Direkter Kontakt</h4>
+                    <p class="text-xs text-neutral-300 mb-1">+41 41 508 31 82</p>
+                    <p class="text-xs text-primary mb-2"><a href="mailto:info@trustfinanz.ch" class="hover:text-primary-hover transition-colors">info@trustfinanz.ch</a></p>
+                    <div class="flex items-center gap-1.5 text-xs text-primary">
+                        <svg class="fill-current w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg>
+                        <a href="https://www.instagram.com/trustfinanz/" target="_blank" rel="noopener noreferrer" class="hover:text-primary-hover transition-colors">@trustfinanz</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-white/10 mt-12 pt-6 flex flex-col md:flex-row justify-between text-[11px] text-neutral-500">
+                <p>&copy; 2026 TrustFinanz GmbH. Alle Rechte vorbehalten.</p>
+                <p>Zug, Schweiz. Compliance nach Schweizer Standards für Finanzvermittler.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const menuPanel = document.getElementById('mobile-menu-panel');
+            if (menuBtn && menuPanel) {
+                menuBtn.addEventListener('click', () => menuPanel.classList.toggle('hidden'));
+            }
+        });
+    </script>
+
+</body>
+</html>

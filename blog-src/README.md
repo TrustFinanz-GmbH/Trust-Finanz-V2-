@@ -79,3 +79,22 @@ If your hosting publishes straight from the repository (GitHub Pages, Netlify, V
 The build also keeps the site-root SEO files in step: it rewrites the blog URLs in `/sitemap.xml` (other pages are left as they are), adds the blog sitemap to `/robots.txt` once, and adds each new article to `/llms.txt` (the file AI assistants read).
 
 Contact details (phones, email, Instagram and address) are set once at the top of `build.js` in `CONTACT`.
+
+## German versions (/de/blog/)
+
+Each article can have a German version next to the English files:
+
+```
+articles/<slug>/
+  article.json      English (required)
+  body.html         English (required)
+  article.de.json   German: only the translated fields (title, seoTitle, description, publishedLabel,
+                    readTime, section, eyebrow, byline, tab, card, keywords, takeaways, cta heading/text/label,
+                    disclaimer, sources). Dates, related, order and cta.division come from article.json.
+  body.de.html      German body, same HTML structure as body.html
+```
+
+- Follow `GLOSSARY.de.md` (Swiss Standard German, no "ß", formal "Sie", fixed terms).
+- `node blog-src/build.js` builds English first, then German into `/de/blog/` automatically.
+- The German interface text is in `build.js` (`I18N.de`); German header, footer and hero are in `template/de/`.
+- Every page gets an EN | DE switch and hreflang links to its counterpart. An article without German files simply has no German page; its DE switch points to the German blog index.

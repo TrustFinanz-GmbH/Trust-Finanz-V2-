@@ -185,6 +185,6 @@ module.exports = Object.assign({
       }
 
     }, {
-  content: ["trade-finance/index.html", "assets/js/*.js"],
+  content: ["trade-finance/index.html", "de/trade-finance/index.html", "assets/js/*.js"],
   plugins: [require('@tailwindcss/forms'), require('@tailwindcss/container-queries')],
 });

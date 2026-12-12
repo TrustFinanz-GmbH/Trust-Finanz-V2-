@@ -1,5 +1,6 @@
 const fs = require('fs'), path = require('path');
 const ROOT = process.argv[2];
+const BASE = process.argv[3] || '/blog/'; // URL path the folder is served at (/blog/ or /de/blog/)
 const files = [];
 (function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? walk(p) : p.endsWith('.html') && files.push(p); } })(ROOT);
 let problems = 0;
@@ -20,14 +21,15 @@ for (const f of files) {
   if (desc.length < 110 || desc.length > 165) bad(f, 'description ' + desc.length + ' chars');
   // Resolve every relative href/src as the live site would: ROOT is served at /blog/.
   const rel = path.relative(ROOT, f).split(path.sep).join('/');
-  const pageUrl = 'https://site.test/blog/' + rel.replace(/index\.html$/, '');
-  const SITE_PATHS = [/^\/$/, /^\/index\.html$/, /^\/precious-metals\/$/, /^\/trade-finance\/$/, /^\/real-estate\/$/, /^\/admin\/$/, /^\/assets\//];
+  const pageUrl = 'https://site.test' + BASE + rel.replace(/index\.html$/, '');
+  const SITE_PATHS = [/^\/$/, /^\/index\.html$/, /^\/precious-metals\/$/, /^\/trade-finance\/$/, /^\/real-estate\/$/, /^\/admin\/$/, /^\/assets\//,
+    /^\/de\/$/, /^\/de\/precious-metals\/$/, /^\/de\/trade-finance\/$/, /^\/de\/real-estate\/$/, /^\/(de\/)?blog\//];
   for (const m of h.matchAll(/(?:href|src)="([^"]+)"|url\('([^']+)'\)/g)) {
     const raw = m[1] || m[2];
     if (/^(https?:|mailto:|tel:|#|data:)/.test(raw)) continue;
     const u = new URL(raw, pageUrl);
-    if (u.pathname.startsWith('/blog/')) {
-      const local = path.join(ROOT, decodeURIComponent(u.pathname.slice('/blog/'.length)));
+    if (u.pathname.startsWith(BASE)) {
+      const local = path.join(ROOT, decodeURIComponent(u.pathname.slice(BASE.length)));
       const file = u.pathname.endsWith('/') ? path.join(local, 'index.html') : local;
       if (!fs.existsSync(file)) bad(f, 'broken blog link ' + raw + ' -> ' + u.pathname);
     } else if (!SITE_PATHS.some(r => r.test(u.pathname))) {

@@ -129,6 +129,35 @@
 .tf-top .tf-ring rect { fill: none; stroke: var(--tf-red); stroke-width: 2; }
 @media (max-width: 640px) { .tf-top { right: 16px; bottom: 16px; width: 44px; height: 44px; } }
 
+/* ---------- Language switch (EN | DE), top right of every header ---------- */
+.tf-header-right { display: flex; align-items: center; gap: 20px; }
+.tf-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: #5e5e62;
+}
+.tf-lang a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 4px 2px;
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 300ms ease, border-color 300ms ease;
+}
+.tf-lang a:hover { color: var(--tf-red); }
+.tf-lang a[aria-current] { color: var(--tf-ink); border-bottom-color: var(--tf-red); }
+.tf-lang a:focus-visible { outline: 2px solid var(--tf-red); outline-offset: 2px; }
+.tf-lang-sep { opacity: 0.35; }
+@media (max-width: 640px) { .tf-header-right { gap: 12px; } }
+
 /* ---------- Respect reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .tf-motion [data-tf] { opacity: 1 !important; transform: none !important; clip-path: none !important; transition: none !important; }

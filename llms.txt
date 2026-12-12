@@ -36,6 +36,16 @@
 - [Refinancing European Real Estate in 2026: Bonds, MTNs, Private Debt and Bank Guarantees](https://www.trustfinanz.ch/blog/real-estate-refinancing-bonds-mtn-guarantees-europe/): How European property owners and developers bridge the €74bn debt funding gap with bonds, MTNs, private debt and bank guarantees as 2026–2028 loan maturities arrive.
 - [Trade Finance for European Importers and Exporters in 2026: CBAM, US Tariffs and the EU–Mercosur Deal](https://www.trustfinanz.ch/blog/trade-finance-cbam-tariffs-mercosur-europe/): How EU importers and exporters use letters of credit, SBLCs and guarantees to manage CBAM costs, the 15% US tariff and new Mercosur trade while banks tighten credit.
 
+## Deutsch
+
+German (Swiss Standard German) versions of the site:
+
+- [Startseite](https://www.trustfinanz.ch/de/): Unternehmen, Werte, Onboarding- und AML/KYC-Prozess, Kontakt.
+- [Trust Trade Finance](https://www.trustfinanz.ch/de/trade-finance/): Standby Letters of Credit (SBLC MT760), Bankgarantien, Dokumentenakkreditive, Medium Term Notes, Projektfinanzierung.
+- [Trust Gold](https://www.trustfinanz.ch/de/precious-metals/): physisches Gold, LBMA-Good-Delivery-Barren, ausserbörslicher Handel (OTC).
+- [Trust Real Estate](https://www.trustfinanz.ch/de/real-estate/): Gewerbeimmobilien, Projektfinanzierung, Joint Ventures.
+- [Insights auf Deutsch](https://www.trustfinanz.ch/de/blog/): alle Fachbeiträge in deutscher Sprache.
+
 ## Contact
 
 - [Email info@trustfinanz.ch](mailto:info@trustfinanz.ch)
