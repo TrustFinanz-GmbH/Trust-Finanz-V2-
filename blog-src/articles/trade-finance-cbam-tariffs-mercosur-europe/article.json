@@ -1,7 +1,7 @@
 {
   "title": "Trade Finance for European Importers and Exporters in 2026: CBAM, US Tariffs and the EU–Mercosur Deal",
   "seoTitle": "Trade Finance in Europe 2026: CBAM, Tariffs & Mercosur | TrustFinanz",
-  "description": "How EU importers and exporters use letters of credit, SBLCs and guarantees to manage CBAM costs, the 15% US tariff and new Mercosur trade while banks tighten credit.",
+  "description": "Trade finance in Europe for 2026: how EU importers and exporters use letters of credit, SBLCs and guarantees to manage CBAM costs, US tariffs and Mercosur trade.",
   "datePublished": "2026-12-12",
   "dateModified": "2026-12-12",
   "publishedLabel": "December 2026",
@@ -46,13 +46,34 @@
     "division": "Trust Trade Finance"
   },
   "sources": [
-    ["European Commission: CBAM definitive regime", "https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/cbam-definitive-regime_en"],
-    ["European Commission Access2Markets: Start of the definitive period of the CBAM", "https://trade.ec.europa.eu/access-to-markets/en/news/start-definitive-period-cbam-eu"],
-    ["ECB Blog (July 2026): How euro area banks adjusted lending to trade tensions", "https://www.ecb.europa.eu/press/blog/date/2026/html/ecb.blog20260715~d5c83c53ee.en.html"],
-    ["Trade Finance Global: US–EU trade deal, 15% tariffs on EU exports", "https://www.tradefinanceglobal.com/posts/us-eu-trade-deal-15-tariffs-eu-exports-cars-us-faces-zero-tariff/"],
-    ["Council of the EU: EU–Mercosur agreements explained", "https://www.consilium.europa.eu/en/policies/eu-mercosur-agreements-explained/"],
-    ["Euronews: Contentious EU–Mercosur trade deal takes provisional effect (1 May 2026)", "https://www.euronews.com/business/2026/05/01/contentious-eu-mercosur-trade-deal-takes-provisional-effect"],
-    ["FBI IC3: Fictitious standby letters of credit", "https://www.ic3.gov/media/2019/190318.aspx"]
+    [
+      "European Commission: CBAM definitive regime",
+      "https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/cbam-definitive-regime_en"
+    ],
+    [
+      "European Commission Access2Markets: Start of the definitive period of the CBAM",
+      "https://trade.ec.europa.eu/access-to-markets/en/news/start-definitive-period-cbam-eu"
+    ],
+    [
+      "ECB Blog (July 2026): How euro area banks adjusted lending to trade tensions",
+      "https://www.ecb.europa.eu/press/blog/date/2026/html/ecb.blog20260715~d5c83c53ee.en.html"
+    ],
+    [
+      "Trade Finance Global: US–EU trade deal, 15% tariffs on EU exports",
+      "https://www.tradefinanceglobal.com/posts/us-eu-trade-deal-15-tariffs-eu-exports-cars-us-faces-zero-tariff/"
+    ],
+    [
+      "Council of the EU: EU–Mercosur agreements explained",
+      "https://www.consilium.europa.eu/en/policies/eu-mercosur-agreements-explained/"
+    ],
+    [
+      "Euronews: Contentious EU–Mercosur trade deal takes provisional effect (1 May 2026)",
+      "https://www.euronews.com/business/2026/05/01/contentious-eu-mercosur-trade-deal-takes-provisional-effect"
+    ],
+    [
+      "FBI IC3: Fictitious standby letters of credit",
+      "https://www.ic3.gov/media/2019/190318.aspx"
+    ]
   ],
   "disclaimer": "This article is general information only and is not financial, legal, customs or tax advice. Scenarios are illustrative, not client cases. CBAM rules, tariffs and trade agreements change often; check current rules with the European Commission, your customs adviser and your bank before you act."
 }

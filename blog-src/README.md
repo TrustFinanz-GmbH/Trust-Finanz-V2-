@@ -98,3 +98,12 @@ articles/<slug>/
 - `node blog-src/build.js` builds English first, then German into `/de/blog/` automatically.
 - The German interface text is in `build.js` (`I18N.de`); German header, footer and hero are in `template/de/`.
 - Every page gets an EN | DE switch and hreflang links to its counterpart. An article without German files simply has no German page; its DE switch points to the German blog index.
+
+## Enquiries and search visibility (added automatically to every article)
+
+- **Contents list:** an "In this article" list built from the `<section id>` headings, for articles with 4+ sections. Readers can jump straight to a section, and Google and AI answer engines get clean anchor links.
+- **Enquiry box before the FAQ:** Call, Email and Enquiry form buttons, in English and German. Readers who have just understood the problem can act straight away.
+- **Lead tracking:** every phone, email, Instagram and enquiry-form click is sent to Google Analytics as `contact_click`, with the article name. Contact form emails also include a "Source" line naming the last article the visitor read. In GA4, go to Admin → Events and mark `contact_click` and `generate_lead` as key events to see enquiries per article.
+- **Instant indexing:** after each publish, the GitHub workflow sends the new or changed article URLs to IndexNow (Bing, Copilot, Yandex; Bing also feeds ChatGPT search).
+- **Structured data:** BlogPosting with `about` and `speakable`, FAQPage, BreadcrumbList and Organization. The page language follows `language` in article.json (en-AU, en-GB, en-US).
+- **SEO check:** every build prints an "SEO CHECK" for each article. It covers whether the main keyword (the first one in `keywords`) appears in the title, description and opening answer, and whether there's a bold definition. It also checks for a table, 1,200+ words, 3+ links to other articles, 3+ sources and 5 FAQs. Fix what it lists before publishing.

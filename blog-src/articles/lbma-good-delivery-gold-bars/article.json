@@ -43,5 +43,23 @@
     "label": "Request Physical Bullion Consultation",
     "division": "Trust Gold"
   },
-  "disclaimer": "This article is for general information only and is not investment, tax or legal advice. Gold prices can fall as well as rise. Specifications are summarised from public market standards; check current requirements with the relevant body before you trade."
+  "disclaimer": "This article is for general information only and is not investment, tax or legal advice. Gold prices can fall as well as rise. Specifications are summarised from public market standards; check current requirements with the relevant body before you trade.",
+  "sources": [
+    [
+      "LBMA: Good Delivery",
+      "https://www.lbma.org.uk/good-delivery"
+    ],
+    [
+      "LBMA: Gold Good Delivery List (current refiners)",
+      "https://www.lbma.org.uk/good-delivery/gold-current-list"
+    ],
+    [
+      "LBMA: Responsible Sourcing Programme",
+      "https://www.lbma.org.uk/responsible-sourcing"
+    ],
+    [
+      "World Gold Council: Gold Demand Trends",
+      "https://www.gold.org/goldhub/research/gold-demand-trends"
+    ]
+  ]
 }

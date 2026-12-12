@@ -716,9 +716,13 @@
                         Phone:       payload.phone,
                         Division:    payload.division,
                         Message:     payload.message,
+                        Source:      (function(){ try { return localStorage.getItem('tf_source') || 'Website (direct)'; } catch (e) { return 'unknown'; } })(),
                         Timestamp:   new Date().toLocaleString('en-CH', { timeZone: 'Europe/Zurich' }) + ' (CET)'
                     })
                 }).catch(err => console.warn('Email notification failed (non-critical):', err));
+
+                /* Analytics: count the enquiry as a lead, with the article that brought it */
+                try { if (typeof gtag === 'function') gtag('event', 'generate_lead', { division: payload.division, source: localStorage.getItem('tf_source') || 'direct' }); } catch (e) {}
 
                 /* 3. Success UI ───────────────────────────────────── */
                 document.getElementById('contact-form').reset();

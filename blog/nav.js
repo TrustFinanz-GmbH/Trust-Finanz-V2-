@@ -33,4 +33,20 @@
         if (next) nav.replaceChild(link('../' + next.s + '/', PRIMARY, "Next: " + next.t + ' \u2192', 'next'), nav.children[1]);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fillPrevNext); else fillPrevNext();
+
+    // Lead attribution: remember the last article read, so the contact form email can say which
+    // article brought the enquiry. Stores only the page path in this browser, no personal data.
+    try { localStorage.setItem('tf_source', location.pathname); } catch (e) {}
+    // Google Analytics events for every contact click, tagged with the article.
+    // Mark "contact_click" as a key event in GA4 to see enquiries per article.
+    document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a') : null;
+        if (!a) return;
+        var h = a.getAttribute('href') || '';
+        var method = h.indexOf('tel:') === 0 ? 'phone' : h.indexOf('mailto:') === 0 ? 'email'
+            : h.indexOf('instagram.com') > -1 ? 'instagram' : h.indexOf('#contact') > -1 ? 'enquiry_form' : '';
+        if (method && typeof window.gtag === 'function') {
+            window.gtag('event', 'contact_click', { method: method, article: slug, page_language: document.documentElement.lang });
+        }
+    });
 })();

@@ -29,6 +29,8 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history, to find which pages changed in this push (for IndexNow)
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -65,3 +67,24 @@ jobs:
           git commit -m "Build blog pages from blog-src"
           git pull --rebase
           git push
+
+      # Tell Bing / Copilot (and other IndexNow engines; Bing also feeds ChatGPT search) which
+      # article pages are new or changed, so they are crawled within hours instead of weeks.
+      # Uses the key file already on the site: /3bbdeca2fdce45d2a82d66cdf3069de2.txt
+      - name: Submit changed pages to IndexNow
+        if: success()
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          KEY=3bbdeca2fdce45d2a82d66cdf3069de2
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            FILES=$(git diff --name-only "$BEFORE" HEAD -- blog de/blog | grep '/index.html$' || true)
+          else
+            FILES=$(git ls-files blog de/blog | grep '/index.html$' || true)
+          fi
+          if [ -z "$FILES" ]; then echo "No changed pages to submit."; exit 0; fi
+          echo "$FILES"
+          sleep 90   # give Vercel time to publish the new pages first
+          JSON=$(echo "$FILES" | node -e "const l=require('fs').readFileSync(0,'utf8').trim().split('\\n').map(f=>'https://www.trustfinanz.ch/'+f.replace(/index\\.html$/,'')).slice(0,10000);console.log(JSON.stringify({host:'www.trustfinanz.ch',key:'$KEY',keyLocation:'https://www.trustfinanz.ch/$KEY.txt',urlList:l}))")
+          curl -s -o /dev/null -w 'IndexNow HTTP %{http_code}\n' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' -d "$JSON" || true
+

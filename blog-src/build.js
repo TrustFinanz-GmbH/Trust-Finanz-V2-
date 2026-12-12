@@ -47,7 +47,11 @@ const I18N = {
     telLabel: 'Telephone:', mobileLabel: 'Mobile:', emailLabel: 'Email:', socialLabel: 'Social:',
     sources: 'Sources', takeaways: 'Key Takeaways', related: 'Related reading:', readArticle: 'Read Article &rarr;', readArticleAria: 'Read article: ',
     prev: 'Prev: ', next: 'Next: ', topicsAria: 'Article topics', moreAria: 'More insights', listAria: 'All insights',
-    home: 'Home', insights: 'Insights', langSwitchAria: 'Language'
+    home: 'Home', insights: 'Insights', langSwitchAria: 'Language',
+    toc: 'In this article', updated: 'Updated', dateLocale: 'en-GB',
+    midCtaHeading: 'Discuss your transaction with TrustFinanz',
+    midCtaText: 'Tell us the instrument, amount, counterparty and timeline. A TrustFinanz specialist in Zug will discuss a workable structure and the next steps with you.',
+    midCtaCall: 'Call', midCtaEmail: 'Email us', midCtaForm: 'Send an enquiry'
   },
   de: {
     htmlLang: 'de-CH', inLanguage: 'de-CH', ogLocale: 'de_CH', country: 'Schweiz',
@@ -60,7 +64,11 @@ const I18N = {
     telLabel: 'Telefon:', mobileLabel: 'Mobil:', emailLabel: 'E-Mail:', socialLabel: 'Social Media:',
     sources: 'Quellen', takeaways: 'Das Wichtigste in Kürze', related: 'Weiterführende Artikel:', readArticle: 'Artikel lesen &rarr;', readArticleAria: 'Artikel lesen: ',
     prev: 'Zurück: ', next: 'Weiter: ', topicsAria: 'Artikelthemen', moreAria: 'Weitere Insights', listAria: 'Alle Insights',
-    home: 'Startseite', insights: 'Insights', langSwitchAria: 'Sprache'
+    home: 'Startseite', insights: 'Insights', langSwitchAria: 'Sprache',
+    toc: 'In diesem Artikel', updated: 'Aktualisiert', dateLocale: 'de-CH',
+    midCtaHeading: 'Besprechen Sie Ihre Transaktion mit TrustFinanz',
+    midCtaText: 'Nennen Sie uns Instrument, Betrag, Gegenpartei und Zeitplan. Eine Fachperson von TrustFinanz in Zug bespricht mit Ihnen eine umsetzbare Struktur und die nächsten Schritte.',
+    midCtaCall: 'Anrufen', midCtaEmail: 'E-Mail senden', midCtaForm: 'Anfrage senden'
   }
 };
 const L = I18N[LANG];
@@ -263,8 +271,45 @@ function contactBlock(p) {
                     </div>`;
 }
 
+// "In this article" list built from <section id="..."><h2>…</h2> pairs (only when there are 4+ sections).
+// Helps readers jump, and gives Google and AI answer engines clean anchor links to cite.
+function tocFor(body) {
+  const items = [...body.matchAll(/<section id="([a-z0-9-]+)">\s*<h2>([\s\S]*?)<\/h2>/g)].map(m => [m[1], m[2].trim()]);
+  if (items.length < 4) return '';
+  return `                    <nav aria-label="${L.toc}" class="my-8">
+                        <p class="font-eyebrow text-eyebrow uppercase text-primary mb-2">${L.toc}</p>
+                        <ol>
+${items.map(([id, h]) => `                            <li><a href="#${id}">${h}</a></li>`).join('\n')}
+                        </ol>
+                    </nav>
+
+`;
+}
+
+// Enquiry box placed just before the FAQ, where readers who have understood the problem decide to act.
+// Same classes as the contact box at the end of the article.
+function midCta(p) {
+  return `                    <div class="bg-surface-container p-8 my-10 border-l-2 border-primary">
+                        <h3 class="text-lg font-medium text-on-background mb-4">${L.midCtaHeading}</h3>
+                        <p class="text-sm text-on-surface-variant mb-6">${L.midCtaText}</p>
+                        <div class="flex flex-wrap gap-4">
+                            <a href="${tel(CONTACT.phone)}" class="inline-block bg-primary text-white text-xs uppercase px-6 py-3 font-semibold tracking-wider hover:bg-primary-hover transition-colors">${L.midCtaCall} ${CONTACT.phone}</a>
+                            <a href="mailto:${CONTACT.email}?subject=${encodeURIComponent('Enquiry: ' + p.title)}" class="inline-block bg-primary text-white text-xs uppercase px-6 py-3 font-semibold tracking-wider hover:bg-primary-hover transition-colors">${L.midCtaEmail}</a>
+                            <a href="${SITE_PREFIX}?division=${encodeURIComponent(p.cta.division)}#contact" class="inline-block bg-primary text-white text-xs uppercase px-6 py-3 font-semibold tracking-wider hover:bg-primary-hover transition-colors">${L.midCtaForm}</a>
+                        </div>
+                    </div>
+
+`;
+}
+const dateLabel = d => new Date(d + 'T12:00:00Z').toLocaleDateString(L.dateLocale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
 function articleHtml(p) {
   let body = p.body;
+  const firstSection = body.indexOf('                    <section id=');
+  const toc = tocFor(body);
+  if (toc && firstSection > -1) body = body.slice(0, firstSection) + toc + body.slice(firstSection);
+  const faqAt = body.indexOf('                    <section id="faq">');
+  if (faqAt > -1) body = body.slice(0, faqAt) + midCta(p) + body.slice(faqAt);
   if (p.sources && p.sources.length) {
     body += `
                     <section id="sources">
@@ -297,7 +342,9 @@ ${p.takeaways.map(t => `                            <li>${esc(t)}</li>`).join('\
                         <span class="font-eyebrow text-eyebrow uppercase text-primary tracking-widest">${esc(p.eyebrow)}</span>
                         <span class="text-xs text-on-surface-variant">|</span>
                         <span class="text-xs text-on-surface-variant">${L.published} <time datetime="${p.datePublished}">${esc(p.publishedLabel)}</time></span>
-                        <span class="text-xs text-on-surface-variant">|</span>
+                        <span class="text-xs text-on-surface-variant">|</span>${p.dateModified > p.datePublished ? `
+                        <span class="text-xs text-on-surface-variant">${L.updated} <time datetime="${p.dateModified}">${dateLabel(p.dateModified)}</time></span>
+                        <span class="text-xs text-on-surface-variant">|</span>` : ''}
                         <span class="text-xs text-on-surface-variant">${esc(p.readTime)}</span>
                     </div>
                     <h1 class="font-h1-mobile md:font-h1 text-h1-mobile md:text-h1 text-on-background tracking-tight mb-6">
@@ -329,6 +376,8 @@ ${body}${takeaways}${related}${contactBlock(p)}${disclaimer}
 }
 
 // ---------- page assembly ----------
+// English articles can target a market (en-AU, en-GB, en-US); German pages are always de-CH.
+const pageLang = p => (!DE && p && p.language) ? p.language : L.htmlLang;
 function headFor({ title, desc, canonical, type, p, jsonld, depth, hreflangTags }) {
   const metaArticle = type === 'article' ? `
     <meta property="article:published_time" content="${p.datePublished}" />
@@ -336,7 +385,7 @@ function headFor({ title, desc, canonical, type, p, jsonld, depth, hreflangTags 
     <meta property="article:section" content="${esc(p.section)}" />
     <meta property="article:author" content="${CONTACT.company}" />${p.keywords.map(k => `\n    <meta property="article:tag" content="${esc(k)}" />`).join('')}` : '';
   return `<!DOCTYPE html>
-<html class="scroll-smooth" lang="${L.htmlLang}">
+<html class="scroll-smooth" lang="${pageLang(p)}">
 
 <head>
 ${gtag}    <meta charset="utf-8" />
@@ -350,7 +399,7 @@ ${depth === 0 ? headAssets : deepen(headAssets)}
 
     <!-- Open Graph / Twitter -->
     <meta property="og:site_name" content="${CONTACT.company}" />
-    <meta property="og:locale" content="${L.ogLocale}" />
+    <meta property="og:locale" content="${pageLang(p).includes('-') ? pageLang(p).replace('-', '_') : L.ogLocale}" />
     <meta property="og:type" content="${type}" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(desc)}" />
@@ -419,7 +468,9 @@ const files = new Map(); // relative path -> content
 
 for (const p of posts) {
   const art = articleHtml(p);
-  const text = stripTags((art.match(/<div class="article-content">([\s\S]*?)<div class="stat-highlight">\s*<p class="font-eyebrow text-eyebrow uppercase text-primary mb-2">Key Takeaways/) || ['', art])[1]);
+  // Word count = the article body only (up to Key Takeaways), in either language.
+  const from = art.indexOf('<div class="article-content">'), to = art.indexOf(`mb-2">${L.takeaways}</p>`);
+  const text = stripTags(from > -1 && to > from ? art.slice(from, to) : art);
   p.words = words(text);
   const graph = [
     ORG,
@@ -429,6 +480,9 @@ for (const p of posts) {
       datePublished: p.datePublished, dateModified: p.dateModified, inLanguage: DE ? L.inLanguage : (p.language || 'en'),
       author: { '@id': SITE + '/#organization' }, publisher: { '@id': SITE + '/#organization' },
       articleSection: p.section, keywords: p.keywords.join(', '), wordCount: p.words,
+      about: p.keywords.slice(0, 3).map(k => ({ '@type': 'Thing', name: k })),
+      // Speakable: the lead answer and the FAQ are the parts voice and AI assistants should read out.
+      speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.article-content > p:first-child', '#faq'] },
       isPartOf: { '@type': 'Blog', '@id': BLOG + '#blog', name: BLOG_NAME, url: BLOG }
     },
     {
@@ -446,6 +500,34 @@ for (const p of posts) {
   files.set(p.slug + '/index.html',
     headFor({ title: p.seoTitle, desc: p.description, canonical: p.url, type: 'article', p, depth: 1, hreflangTags: hreflang(p.enUrl, p.deUrl), jsonld: ld({ '@context': 'https://schema.org', '@graph': graph }) })
     + bodyShell(1, postTabs(p) + '\n\n' + art, '', [p.enUrl, p.deUrl || BLOG_DE]));
+}
+
+// ---------- SEO / AEO / GEO quality check ----------
+// Runs on every article that has a FAQ section (the current article format). These are advice,
+// not errors: the build still publishes, but the report lists what would make the page stronger.
+const seoNotes = [];
+const tokens = s => stripTags(String(s)).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 3);
+// Loose match so plurals and word forms count (letter/letters, Australia/Australian, Bankgarantie/Bankgarantien).
+const sameWord = (x, y) => x === y || (Math.min(x.length, y.length) >= 5 && (x.startsWith(y) || y.startsWith(x)));
+const coverage = (kw, text) => { const k = tokens(kw), t = tokens(text); return k.length ? k.filter(w => t.some(v => sameWord(w, v))).length / k.length : 1; };
+let seoChecked = 0, seoPassed = 0;
+for (const p of posts) {
+  if (!p.faqs.length) continue;
+  seoChecked++;
+  const notes = [];
+  const kw = p.keywords[0];
+  const lead = (p.body.match(/<p[^>]*>([\s\S]*?)<\/p>/) || ['', ''])[1];
+  if (coverage(kw, p.seoTitle) < 0.5 && coverage(kw, p.title) < 0.5) notes.push(`main keyword "${kw}" is not in the title`);
+  if (coverage(kw, p.description) < 0.5) notes.push(`main keyword "${kw}" is not in the meta description`);
+  if (coverage(kw, lead) < 0.5) notes.push(`main keyword "${kw}" is not in the opening answer paragraph`);
+  if (!/<strong>[^<]{40,}<\/strong>/.test(p.body)) notes.push('no bold one-sentence definition (AI answers quote these)');
+  if (!/<table[\s>]/.test(p.body)) notes.push('no comparison table');
+  if (p.words < 1200) notes.push(`${p.words} words (aim for 1,200+)`);
+  const internal = new Set([...p.body.matchAll(/href="\.\.\/([a-z0-9-]+)\/"/g)].map(m => m[1]));
+  if (internal.size < 3) notes.push(`${internal.size} links to other articles in the body (aim for 3+)`);
+  if (!p.sources || p.sources.length < 3) notes.push(`${(p.sources || []).length} sources (aim for 3+ authoritative sources)`);
+  if (p.faqs.length !== 5) notes.push(`${p.faqs.length} FAQs (aim for 5)`);
+  if (notes.length) seoNotes.push(`${p.slug}:\n      - ${notes.join('\n      - ')}`); else seoPassed++;
 }
 
 // nav.js — tabs + prev/next for every article page, regenerated on each build.
@@ -484,6 +566,22 @@ files.set('nav.js', `/* Generated by blog-src/build.js — do not edit by hand. 
         if (next) nav.replaceChild(link('../' + next.s + '/', PRIMARY, ${JSON.stringify(L.next)} + next.t + ' \\u2192', 'next'), nav.children[1]);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fillPrevNext); else fillPrevNext();
+
+    // Lead attribution: remember the last article read, so the contact form email can say which
+    // article brought the enquiry. Stores only the page path in this browser, no personal data.
+    try { localStorage.setItem('tf_source', location.pathname); } catch (e) {}
+    // Google Analytics events for every contact click, tagged with the article.
+    // Mark "contact_click" as a key event in GA4 to see enquiries per article.
+    document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a') : null;
+        if (!a) return;
+        var h = a.getAttribute('href') || '';
+        var method = h.indexOf('tel:') === 0 ? 'phone' : h.indexOf('mailto:') === 0 ? 'email'
+            : h.indexOf('instagram.com') > -1 ? 'instagram' : h.indexOf('#contact') > -1 ? 'enquiry_form' : '';
+        if (method && typeof window.gtag === 'function') {
+            window.gtag('event', 'contact_click', { method: method, article: slug, page_language: document.documentElement.lang });
+        }
+    });
 })();
 `);
 
@@ -619,6 +717,7 @@ if (stale.length && PRUNE) {
   console.log('\nREMOVED (their article folder no longer exists):\n  ' + stale.join('\n  '));
 } else if (stale.length) console.log('\nOLD FOLDERS with no source article (delete from the server if the article was removed):\n  ' + stale.join('\n  '));
 if (warnings.length) console.log('\nWARNINGS:\n  ' + warnings.join('\n  '));
+console.log(`\nSEO CHECK (${DE ? 'German' : 'English'}): ${seoPassed} of ${seoChecked} articles meet every check.` + (seoNotes.length ? '\n  ' + seoNotes.join('\n  ') : ''));
 
 // ---------- validate the output ----------
 console.log('\nValidating…');
