@@ -1,7 +1,7 @@
 {
   "title": "Handelsfinanzierung für europäische Importeure und Exporteure 2026: CBAM, US-Zölle und das Abkommen EU–Mercosur",
   "seoTitle": "Handelsfinanzierung Europa 2026: CBAM, Zölle & Mercosur | TrustFinanz",
-  "description": "Wie EU-Importeure und -Exporteure mit Akkreditiven, SBLCs und Garantien CBAM-Kosten, 15 % US-Zoll und neuen Mercosur-Handel bei strengerer Kreditvergabe steuern.",
+  "description": "Handelsfinanzierung in Europa 2026: wie EU-Importeure und -Exporteure mit Akkreditiven, SBLCs und Garantien CBAM-Kosten, US-Zölle und Mercosur-Handel steuern.",
   "publishedLabel": "Dezember 2026",
   "readTime": "10 Min. Lesezeit",
   "section": "Trust Trade Finance",
@@ -37,13 +37,34 @@
     "label": "Mit einem Berater für Handelsfinanzierung sprechen"
   },
   "sources": [
-    ["Europäische Kommission: Endgültige Phase des CBAM", "https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/cbam-definitive-regime_en"],
-    ["Europäische Kommission Access2Markets: Beginn der endgültigen Phase des CBAM", "https://trade.ec.europa.eu/access-to-markets/en/news/start-definitive-period-cbam-eu"],
-    ["EZB-Blog (Juli 2026): Wie Banken im Euroraum ihre Kreditvergabe an Handelsspannungen angepasst haben", "https://www.ecb.europa.eu/press/blog/date/2026/html/ecb.blog20260715~d5c83c53ee.en.html"],
-    ["Trade Finance Global: Handelsabkommen USA–EU, Zölle von 15 % auf EU-Exporte", "https://www.tradefinanceglobal.com/posts/us-eu-trade-deal-15-tariffs-eu-exports-cars-us-faces-zero-tariff/"],
-    ["Rat der EU: Die Abkommen zwischen der EU und dem Mercosur erklärt", "https://www.consilium.europa.eu/en/policies/eu-mercosur-agreements-explained/"],
-    ["Euronews: Umstrittenes Handelsabkommen EU–Mercosur tritt vorläufig in Kraft (1. Mai 2026)", "https://www.euronews.com/business/2026/05/01/contentious-eu-mercosur-trade-deal-takes-provisional-effect"],
-    ["FBI IC3: Fiktive Standby Letters of Credit", "https://www.ic3.gov/media/2019/190318.aspx"]
+    [
+      "Europäische Kommission: Endgültige Phase des CBAM",
+      "https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/cbam-definitive-regime_en"
+    ],
+    [
+      "Europäische Kommission Access2Markets: Beginn der endgültigen Phase des CBAM",
+      "https://trade.ec.europa.eu/access-to-markets/en/news/start-definitive-period-cbam-eu"
+    ],
+    [
+      "EZB-Blog (Juli 2026): Wie Banken im Euroraum ihre Kreditvergabe an Handelsspannungen angepasst haben",
+      "https://www.ecb.europa.eu/press/blog/date/2026/html/ecb.blog20260715~d5c83c53ee.en.html"
+    ],
+    [
+      "Trade Finance Global: Handelsabkommen USA–EU, Zölle von 15 % auf EU-Exporte",
+      "https://www.tradefinanceglobal.com/posts/us-eu-trade-deal-15-tariffs-eu-exports-cars-us-faces-zero-tariff/"
+    ],
+    [
+      "Rat der EU: Die Abkommen zwischen der EU und dem Mercosur erklärt",
+      "https://www.consilium.europa.eu/en/policies/eu-mercosur-agreements-explained/"
+    ],
+    [
+      "Euronews: Umstrittenes Handelsabkommen EU–Mercosur tritt vorläufig in Kraft (1. Mai 2026)",
+      "https://www.euronews.com/business/2026/05/01/contentious-eu-mercosur-trade-deal-takes-provisional-effect"
+    ],
+    [
+      "FBI IC3: Fiktive Standby Letters of Credit",
+      "https://www.ic3.gov/media/2019/190318.aspx"
+    ]
   ],
   "disclaimer": "Dieser Artikel dient ausschliesslich der allgemeinen Information und stellt keine Finanz-, Rechts-, Zoll- oder Steuerberatung dar. Die Szenarien sind illustrativ und keine Kundenfälle. CBAM-Regeln, Zölle und Handelsabkommen ändern sich häufig; prüfen Sie die aktuellen Regeln bei der Europäischen Kommission, Ihrem Zollberater und Ihrer Bank, bevor Sie handeln."
 }

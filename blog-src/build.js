@@ -34,6 +34,9 @@ const SITE_PREFIX = DE ? '/de/' : '/'; // root-absolute links to the site pages 
 const OG_IMAGE = SITE + '/assets/images/Logo-Top.jpg';
 const DIVISIONS = ['Trust Gold', 'Trust Trade Finance', 'Trust Real Estate', 'General Inquiry']; // options of the contact form on the home page
 
+// Author shown on every article (byline, author box, structured data). Change once here.
+const AUTHOR = "Admin’s Desk";
+
 // Interface text in each language. Article text lives in the article folders.
 const I18N = {
   en: {
@@ -51,7 +54,9 @@ const I18N = {
     toc: 'In this article', updated: 'Updated', dateLocale: 'en-GB',
     midCtaHeading: 'Discuss your transaction with TrustFinanz',
     midCtaText: 'Tell us the instrument, amount, counterparty and timeline. A TrustFinanz specialist in Zug will discuss a workable structure and the next steps with you.',
-    midCtaCall: 'Call', midCtaEmail: 'Email us', midCtaForm: 'Send an enquiry'
+    midCtaCall: 'Call', midCtaEmail: 'Email us', midCtaForm: 'Send an enquiry',
+    byline: 'By ' + AUTHOR + ', TrustFinanz GmbH, Zug', aboutAuthor: 'About the author',
+    authorBio: AUTHOR + ' is the editorial desk of TrustFinanz GmbH in Zug, Switzerland, a structuring intermediary for standby letters of credit, bank guarantees, bonds and MTNs, physical gold and real estate capital. Articles are written for corporate treasurers, CFOs and project sponsors, and every figure links to its source.'
   },
   de: {
     htmlLang: 'de-CH', inLanguage: 'de-CH', ogLocale: 'de_CH', country: 'Schweiz',
@@ -68,7 +73,9 @@ const I18N = {
     toc: 'In diesem Artikel', updated: 'Aktualisiert', dateLocale: 'de-CH',
     midCtaHeading: 'Besprechen Sie Ihre Transaktion mit TrustFinanz',
     midCtaText: 'Nennen Sie uns Instrument, Betrag, Gegenpartei und Zeitplan. Eine Fachperson von TrustFinanz in Zug bespricht mit Ihnen eine umsetzbare Struktur und die nächsten Schritte.',
-    midCtaCall: 'Anrufen', midCtaEmail: 'E-Mail senden', midCtaForm: 'Anfrage senden'
+    midCtaCall: 'Anrufen', midCtaEmail: 'E-Mail senden', midCtaForm: 'Anfrage senden',
+    byline: 'Von ' + AUTHOR + ', TrustFinanz GmbH, Zug', aboutAuthor: 'Über den Autor',
+    authorBio: AUTHOR + ' ist die Redaktion der TrustFinanz GmbH in Zug, Schweiz, einer Strukturierungsintermediärin für Standby Letters of Credit, Bankgarantien, Anleihen und MTN, physisches Gold und Immobilienkapital. Die Beiträge richten sich an Treasurer, CFOs und Projektträger; jede Zahl ist mit ihrer Quelle verlinkt.'
   }
 };
 const L = I18N[LANG];
@@ -303,6 +310,15 @@ function midCta(p) {
 }
 const dateLabel = d => new Date(d + 'T12:00:00Z').toLocaleDateString(L.dateLocale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
+function authorBox() {
+  return `
+                    <div class="mt-10 pt-6 border-t border-surface-container-highest">
+                        <p class="font-eyebrow text-eyebrow uppercase text-primary mb-2">${L.aboutAuthor}</p>
+                        <p class="text-sm text-on-surface-variant"><strong class="text-on-surface">${esc(AUTHOR)}</strong> ${esc(L.authorBio.slice(AUTHOR.length + 1))}</p>
+                    </div>
+`;
+}
+
 function articleHtml(p) {
   let body = p.body;
   const firstSection = body.indexOf('                    <section id=');
@@ -351,7 +367,7 @@ ${p.takeaways.map(t => `                            <li>${esc(t)}</li>`).join('\
                         ${esc(p.title)}
                     </h1>
                     <div class="flex items-center justify-between flex-wrap gap-4 text-xs text-on-surface-variant">
-                        <p class="font-medium text-on-surface">${esc(p.byline)}</p>
+                        <p class="font-medium text-on-surface">${esc(L.byline)}</p>
                         <a href="../" class="text-primary hover:underline uppercase text-[11px] font-semibold tracking-wider flex items-center gap-1">
                             ${L.backToAll}
                         </a>
@@ -360,7 +376,7 @@ ${contactStrip('                    ')}
                 </div>
 
                 <div class="article-content">
-${body}${takeaways}${related}${contactBlock(p)}${disclaimer}
+${body}${takeaways}${related}${authorBox()}${contactBlock(p)}${disclaimer}
                 </div>
 
                 <nav id="tf-post-nav" aria-label="${L.moreAria}" class="mt-12 pt-8 border-t border-surface-container-highest flex justify-between items-center">
@@ -393,7 +409,7 @@ ${gtag}    <meta charset="utf-8" />
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(desc)}" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-    <meta name="author" content="${CONTACT.company}" />
+    <meta name="author" content="${esc(AUTHOR)}, ${CONTACT.company}" />
     <link rel="canonical" href="${canonical}" />${hreflangTags || ''}
 ${depth === 0 ? headAssets : deepen(headAssets)}
 
@@ -478,7 +494,7 @@ for (const p of posts) {
       '@type': 'BlogPosting', '@id': p.url + '#article', mainEntityOfPage: { '@type': 'WebPage', '@id': p.url },
       url: p.url, headline: p.title, description: p.description, image: [OG_IMAGE],
       datePublished: p.datePublished, dateModified: p.dateModified, inLanguage: DE ? L.inLanguage : (p.language || 'en'),
-      author: { '@id': SITE + '/#organization' }, publisher: { '@id': SITE + '/#organization' },
+      author: { '@type': 'Organization', '@id': SITE + '/#editorial-desk', name: AUTHOR + ', ' + CONTACT.company, url: BLOG, parentOrganization: { '@id': SITE + '/#organization' } }, publisher: { '@id': SITE + '/#organization' },
       articleSection: p.section, keywords: p.keywords.join(', '), wordCount: p.words,
       about: p.keywords.slice(0, 3).map(k => ({ '@type': 'Thing', name: k })),
       // Speakable: the lead answer and the FAQ are the parts voice and AI assistants should read out.

@@ -15,7 +15,7 @@
     "footer": "Trade Orchestration"
   },
   "keywords": [
-    "Bankgarantie Verteidigungsauftrag Europa",
+    "Bankgarantie Rüstungszulieferer Europa",
     "Erfüllungsgarantie Rüstungszulieferer",
     "SAFE Verteidigungsdarlehen",
     "ReArm Europe Finanzierung",
@@ -37,12 +37,30 @@
     "label": "Mit einem Berater für Handelsfinanzierung sprechen"
   },
   "sources": [
-    ["Rat der EU: SAFE (Security Action for Europe)", "https://www.consilium.europa.eu/en/policies/safe/"],
-    ["Europäische Kommission: SAFE – Security Action for Europe", "https://defence-industry-space.ec.europa.eu/eu-defence-industry/safe-security-action-europe_en"],
-    ["EIB: EIB verdreifacht die verfügbare Finanzierung für Zulieferer der Verteidigungsindustrie, erste Vereinbarung mit der Deutschen Bank", "https://www.eib.org/en/press/all/2025-236-eib-triples-financing-available-to-defence-industry-suppliers-signs-first-deal-with-deutsche-bank-to-boost-european-security-investment"],
-    ["Brussels Times: Von der EU-Bank unterstütztes Programm soll Kredite von EUR 300 Mio. für Lieferketten der Verteidigungsindustrie ermöglichen", "https://www.brusselstimes.com/2352538/eu-bank-backed-scheme-to-boost-e300m-lending-for-defence-supply-chains"],
-    ["Institut der Europäischen Union für Sicherheitsstudien: Die Finanzierung des europäischen Verteidigungsaufbaus", "https://www.iss.europa.eu/publications/analysis/financing-europes-defence-build-national-budgets-and-beyond"],
-    ["FBI IC3: Fiktive Standby Letters of Credit", "https://www.ic3.gov/media/2019/190318.aspx"]
+    [
+      "Rat der EU: SAFE (Security Action for Europe)",
+      "https://www.consilium.europa.eu/en/policies/safe/"
+    ],
+    [
+      "Europäische Kommission: SAFE – Security Action for Europe",
+      "https://defence-industry-space.ec.europa.eu/eu-defence-industry/safe-security-action-europe_en"
+    ],
+    [
+      "EIB: EIB verdreifacht die verfügbare Finanzierung für Zulieferer der Verteidigungsindustrie, erste Vereinbarung mit der Deutschen Bank",
+      "https://www.eib.org/en/press/all/2025-236-eib-triples-financing-available-to-defence-industry-suppliers-signs-first-deal-with-deutsche-bank-to-boost-european-security-investment"
+    ],
+    [
+      "Brussels Times: Von der EU-Bank unterstütztes Programm soll Kredite von EUR 300 Mio. für Lieferketten der Verteidigungsindustrie ermöglichen",
+      "https://www.brusselstimes.com/2352538/eu-bank-backed-scheme-to-boost-e300m-lending-for-defence-supply-chains"
+    ],
+    [
+      "Institut der Europäischen Union für Sicherheitsstudien: Die Finanzierung des europäischen Verteidigungsaufbaus",
+      "https://www.iss.europa.eu/publications/analysis/financing-europes-defence-build-national-budgets-and-beyond"
+    ],
+    [
+      "FBI IC3: Fiktive Standby Letters of Credit",
+      "https://www.ic3.gov/media/2019/190318.aspx"
+    ]
   ],
   "disclaimer": "Dieser Artikel dient ausschliesslich der allgemeinen Information und stellt keine Finanz-, Rechts- oder Steuerberatung dar. Die Szenarien sind illustrativ und keine Kundenfälle. EU-Programme, Förderberechtigung und Vertragsbedingungen ändern sich; prüfen Sie die aktuellen Regeln bei der Vergabebehörde, Ihrer Bank und unabhängigen Beratern, bevor Sie handeln. Rüstungsexporte unterliegen dem Exportkontroll- und Sanktionsrecht."
 }
